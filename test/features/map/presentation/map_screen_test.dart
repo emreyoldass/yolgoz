@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yolgoz/app/l10n/generated/app_localizations.dart';
 import 'package:yolgoz/core/errors/failure.dart';
+import 'package:yolgoz/features/hazards/domain/hazard.dart';
 import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
 import 'package:yolgoz/features/map/domain/location_permission_status.dart';
 import 'package:yolgoz/features/map/domain/location_repository.dart';
@@ -69,10 +70,16 @@ class _CameraCall {
 
 class _FakeMapViewportController implements MapViewportController {
   final List<_CameraCall> calls = <_CameraCall>[];
+  List<Hazard> latestHazards = const <Hazard>[];
 
   @override
   Future<void> animateTo(LatLngPoint target, {required double zoom}) async {
     calls.add(_CameraCall(target, zoom));
+  }
+
+  @override
+  Future<void> setHazards(List<Hazard> hazards) async {
+    latestHazards = List<Hazard>.unmodifiable(hazards);
   }
 }
 

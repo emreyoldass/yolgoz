@@ -48,4 +48,35 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get locationUnavailableMessage =>
       'Şu anda konum alınamadı. Tekrar deneyin.';
+
+  @override
+  String get offlineModeChipLabel => 'Çevrimdışı';
+
+  @override
+  String get offlineModeTooltip =>
+      'Sunucuya ulaşılamıyor. Harita çevrimdışı modda.';
+
+  @override
+  String get hazardTypePothole => 'Çukur';
+
+  @override
+  String get hazardTypeBump => 'Tümsek';
+
+  @override
+  String get hazardStatusActive => 'Aktif';
+
+  @override
+  String get hazardStatusPossiblyFixed => 'Onarılmış olabilir';
+
+  @override
+  String hazardConfidenceLabel(int percent) {
+    return 'Güven: %$percent';
+  }
+
+  @override
+  String get hazardPossiblyFixedHint =>
+      'Bu tehlike uzun süredir yeniden doğrulanmadı.';
+
+  @override
+  String get hazardSheetCloseAction => 'Kapat';
 }

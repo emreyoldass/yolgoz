@@ -48,4 +48,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get locationUnavailableMessage =>
       'Could not get your location right now. Please try again.';
+
+  @override
+  String get offlineModeChipLabel => 'Offline';
+
+  @override
+  String get offlineModeTooltip =>
+      'Backend unavailable. Map is running in offline mode.';
+
+  @override
+  String get hazardTypePothole => 'Pothole';
+
+  @override
+  String get hazardTypeBump => 'Speed Bump';
+
+  @override
+  String get hazardStatusActive => 'Active';
+
+  @override
+  String get hazardStatusPossiblyFixed => 'Possibly fixed';
+
+  @override
+  String hazardConfidenceLabel(int percent) {
+    return 'Confidence: $percent%';
+  }
+
+  @override
+  String get hazardPossiblyFixedHint =>
+      'This hazard has not been re-confirmed recently.';
+
+  @override
+  String get hazardSheetCloseAction => 'Close';
 }

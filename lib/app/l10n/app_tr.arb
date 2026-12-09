@@ -11,5 +11,21 @@
   "locationOpenSettingsAction": "Ayarları Aç",
   "myLocationTooltip": "Konumuma git",
   "locationServiceDisabledMessage": "Konum servisleri kapalı. Konumunuzu görmek için GPS'i açın.",
-  "locationUnavailableMessage": "Şu anda konum alınamadı. Tekrar deneyin."
+  "locationUnavailableMessage": "Şu anda konum alınamadı. Tekrar deneyin.",
+  "offlineModeChipLabel": "Çevrimdışı",
+  "offlineModeTooltip": "Sunucuya ulaşılamıyor. Harita çevrimdışı modda.",
+  "hazardTypePothole": "Çukur",
+  "hazardTypeBump": "Tümsek",
+  "hazardStatusActive": "Aktif",
+  "hazardStatusPossiblyFixed": "Onarılmış olabilir",
+  "hazardConfidenceLabel": "Güven: %{percent}",
+  "@hazardConfidenceLabel": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "hazardPossiblyFixedHint": "Bu tehlike uzun süredir yeniden doğrulanmadı.",
+  "hazardSheetCloseAction": "Kapat"
 }

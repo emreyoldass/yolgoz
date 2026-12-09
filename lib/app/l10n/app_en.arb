@@ -11,5 +11,14 @@
   "locationOpenSettingsAction": "Open Settings",
   "myLocationTooltip": "Center on my location",
   "locationServiceDisabledMessage": "Location services are off. Turn on GPS to find your location.",
-  "locationUnavailableMessage": "Could not get your location right now. Please try again."
+  "locationUnavailableMessage": "Could not get your location right now. Please try again.",
+  "offlineModeChipLabel": "Offline",
+  "offlineModeTooltip": "Backend unavailable. Map is running in offline mode.",
+  "hazardTypePothole": "Pothole",
+  "hazardTypeBump": "Speed Bump",
+  "hazardStatusActive": "Active",
+  "hazardStatusPossiblyFixed": "Possibly fixed",
+  "hazardConfidenceLabel": "Confidence: {percent}%",
+  "hazardPossiblyFixedHint": "This hazard has not been re-confirmed recently.",
+  "hazardSheetCloseAction": "Close"
 }
