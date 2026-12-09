@@ -1,5 +1,5 @@
 # T-006 Hazards: load and display nearby hazards
-- Status: Needs review
+- Status: Done
 - Milestone: M1
 - Suggested worker: strong coder worker
 - Branch: task/T-006-hazards-display
@@ -66,3 +66,6 @@ Load hazards around the visible map area through the `nearby_hazards` RPC and sh
   - Marker clustering on the client is intentionally out of scope (future milestone).
 
 ## Chief review
+- Decision: **Done** (approved for merge).
+- Checked scope (allowed files only), pure-Dart `hazards/domain`, defensive `SupabaseHazardRepository` row mapping and typed `Failure`s, 500 ms idle debounce + zoom < 11 skip + 10 km bounds radius cap + ~500 m / 60 s memory cache, localized TR/EN offline chip and detail sheet without error dialogs or raw coordinates, `flutter analyze` (0 issues), and `flutter test` (67/67 passed).
+- Rebased onto `main` after T-007, retaining T-007's `HazardType` (`wireValue`, `tryParse`) and merging `pubspec.yaml` dependencies + assets.
