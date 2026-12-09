@@ -33,3 +33,15 @@ final class NetworkFailure extends Failure {
   /// Creates a [NetworkFailure].
   const NetworkFailure(super.message, {super.cause});
 }
+
+/// Failure caused by authentication or authorization errors.
+final class AuthFailure extends Failure {
+  /// Creates an [AuthFailure].
+  const AuthFailure(super.message, {super.cause});
+}
+
+/// Failure caused by a missing or uninitialized backend configuration.
+final class BackendUnavailableFailure extends Failure {
+  /// Creates a [BackendUnavailableFailure].
+  const BackendUnavailableFailure(super.message, {super.cause});
+}
