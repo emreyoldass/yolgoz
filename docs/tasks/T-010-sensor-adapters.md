@@ -1,5 +1,5 @@
 # T-010 Sensor and GPS stream adapters with report queue wiring
-- Status: Needs review
+- Status: Done
 - Milestone: M2
 - Suggested worker: strong coder worker
 - Branch: task/T-010-sensor-adapters
@@ -52,3 +52,5 @@ Connect real device accelerometer and GPS streams to the T-009 detection pipelin
 - **Known limits:** Default `ActivityGate` uses GPS speed + stationary idle window; OS-level Activity Recognition and Android foreground service lifecycle are deferred to T-011 as scoped.
 
 ## Chief review
+- Decision: **Done** (approved for merge).
+- Checked scope (only `sensors_plus` added; `lib/features/detection/data/**` and `test/features/detection/data/**`), in-memory transient GPS handling without trace persistence, stationary accelerometer pause/resume battery discipline, end-to-end `EnqueueReport(source: ReportSource.sensor)` wiring, `dart format` (0 changed), `flutter analyze` (0 issues), and `flutter test` (129/129 passed).
