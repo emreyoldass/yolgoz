@@ -3,3 +3,17 @@
 *.jks
 build/
 .dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+*.iml
+.idea/
+/android/local.properties
+/android/.gradle/
+/android/app/debug
+/android/app/profile
+/android/app/release
+/ios/Flutter/ephemeral/
+/ios/Pods/

@@ -1,0 +1,15 @@
+{
+  "@@locale": "tr",
+  "appTitle": "YolGöz",
+  "homeHeadline": "Çukur & Tümsek Haritası",
+  "homeSubtitle": "Telefon sensörleri ve topluluk bildirimleriyle yol bozukluklarını haritalandırın.",
+  "setupReadyBadge": "Kurulum Hazır",
+  "switchLanguageTooltip": "Dili değiştir",
+  "currentLanguageLabel": "TR",
+  "plannedMapTitle": "Harita Görünümü",
+  "plannedMapSubtitle": "Yakındaki çukur ve tümsekler haritada gösterilecek.",
+  "plannedReportTitle": "Hızlı Bildirim",
+  "plannedReportSubtitle": "Tek dokunuşla çukur veya tümsek bildirimi.",
+  "plannedDetectionTitle": "Otomatik Algılama",
+  "plannedDetectionSubtitle": "Arka plan sensör analizi ile otomatik kayıt."
+}
