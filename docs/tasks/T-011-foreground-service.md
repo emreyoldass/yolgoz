@@ -1,5 +1,5 @@
 # T-011 Android foreground service for background detection
-- Status: Needs review
+- Status: Done
 - Milestone: M2
 - Suggested worker: strong coder worker
 - Branch: task/T-011-foreground-service
@@ -46,3 +46,5 @@ Run automatic hazard detection inside an Android foreground service so detection
 - Verified `dart format lib test` (0 changed), `flutter analyze` (0 issues), and `flutter test` (138/138 passing).
 
 ## Chief review
+- Decision: **Done** (approved for merge).
+- Checked scope (only `flutter_foreground_task` added, `AndroidManifest.xml`, `lib/features/detection/data/**`, `test/features/detection/data/**`), Android foreground service permissions + `foregroundServiceType="location"` + `stopWithTask="true"`, zero wake/Wi-Fi locks, idempotent start/stop + error rollback, graceful non-Android unsupported state, `dart format` (0 changed), `flutter analyze` (0 issues), and `flutter test` (138/138 passed).
