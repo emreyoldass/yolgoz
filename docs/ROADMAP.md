@@ -10,7 +10,7 @@
   - [x] T-007 Report domain, offline queue and sync
   - [x] T-008 Manual report buttons with driver-safety warning
 - [ ] M2 Detection: sensor pipeline, foreground service, replay-data tests, field test
-  - [ ] T-009 Detection config, domain models, and pure-Dart signal pipeline
+  - [x] T-009 Detection config, domain models, and pure-Dart signal pipeline
   - [ ] T-010 Sensor and GPS stream adapters with report queue wiring
   - [ ] T-011 Android foreground service for background detection
   - [ ] T-012 Auto-detection toggle UI, permission rationale, and field-test recorder
