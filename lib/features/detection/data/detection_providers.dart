@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:yolgoz/core/config/detection_config.dart';
 import 'package:yolgoz/features/detection/data/activity_gate.dart';
 import 'package:yolgoz/features/detection/data/detection_engine.dart';
+import 'package:yolgoz/features/detection/data/detection_service_runner.dart';
+import 'package:yolgoz/features/detection/data/foreground_detection_repository.dart';
 import 'package:yolgoz/features/detection/data/gps_stream_source.dart';
 import 'package:yolgoz/features/detection/data/sensor_stream_source.dart';
 import 'package:yolgoz/features/detection/domain/detection_repository.dart';
@@ -70,11 +72,34 @@ final Provider<DetectionEngine> detectionEngineProvider =
       return engine;
     });
 
-/// Exposes [DetectionEngine] behind the pure-Dart [DetectionRepository] contract.
+/// Provides the platform foreground service runner for background detection.
+final Provider<DetectionServiceRunner> detectionServiceRunnerProvider =
+    Provider<DetectionServiceRunner>((Ref ref) {
+      final bool isSupported =
+          !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+      final ForegroundTaskDetectionRunner runner =
+          ForegroundTaskDetectionRunner(isSupported: isSupported);
+      ref.onDispose(() {
+        unawaited(runner.dispose());
+      });
+      return runner;
+    });
+
+/// Exposes [ForegroundDetectionRepository] behind the pure-Dart
+/// [DetectionRepository] contract.
 final Provider<DetectionRepository> detectionRepositoryProvider =
-    Provider<DetectionRepository>(
-      (Ref ref) => ref.watch(detectionEngineProvider),
-    );
+    Provider<DetectionRepository>((Ref ref) {
+      final DetectionEngine engine = ref.watch(detectionEngineProvider);
+      final DetectionServiceRunner runner = ref.watch(
+        detectionServiceRunnerProvider,
+      );
+      final ForegroundDetectionRepository repository =
+          ForegroundDetectionRepository(engine: engine, runner: runner);
+      ref.onDispose(() {
+        unawaited(repository.dispose());
+      });
+      return repository;
+    });
 
 /// Exposes reactive [DetectionStatus] updates for UI controls and indicators.
 final StreamProvider<DetectionStatus> detectionStatusProvider =
