@@ -1,5 +1,5 @@
 # T-008 Manual report buttons with driver-safety warning
-- Status: Needs review
+- Status: Done
 - Milestone: M1
 - Suggested worker: fast/cheap worker (UI)
 - Branch: task/T-008-manual-report-ui
@@ -48,3 +48,5 @@ Add two large, glanceable buttons to the map screen, **Çukur** and **Tümsek**.
 - **Known limits**: Client-side 10 s throttle is held in memory per app session (server-side rate limit from T-003 remains authoritative across restarts).
 
 ## Chief review
+- Decision: **Done** (approved for merge).
+- Checked scope (allowed files only, `shared_preferences` only), driver-safety rules (>= 64 dp high-contrast buttons, one-time warning persisted in `shared_preferences`, disabled state opening T-005 rationale), one-shot GPS lookup + `EnqueueReport` + 5 s Undo snackbar, 10 s per-type client throttle, TR/EN localization, `flutter analyze` (0 issues), and `flutter test` (103/103 passed).
