@@ -13,39 +13,39 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appTitle => 'YolGöz';
 
   @override
-  String get homeHeadline => 'Çukur & Tümsek Haritası';
-
-  @override
-  String get homeSubtitle =>
-      'Telefon sensörleri ve topluluk bildirimleriyle yol bozukluklarını haritalandırın.';
-
-  @override
-  String get setupReadyBadge => 'Kurulum Hazır';
-
-  @override
   String get switchLanguageTooltip => 'Dili değiştir';
 
   @override
   String get currentLanguageLabel => 'TR';
 
   @override
-  String get plannedMapTitle => 'Harita Görünümü';
+  String get locationRationaleTitle => 'Yakındaki Tehlikeler İçin Konum';
 
   @override
-  String get plannedMapSubtitle =>
-      'Yakındaki çukur ve tümsekler haritada gösterilecek.';
+  String get locationRationaleBody =>
+      'Konumunuz yalnızca yakınınızdaki çukur ve tümsekleri göstermek için kullanılır. Rota geçmişi olarak asla kaydedilmez; konum izni olmadan da haritayı kullanabilirsiniz.';
 
   @override
-  String get plannedReportTitle => 'Hızlı Bildirim';
+  String get locationRationaleAllow => 'Konuma İzin Ver';
 
   @override
-  String get plannedReportSubtitle =>
-      'Tek dokunuşla çukur veya tümsek bildirimi.';
+  String get locationRationaleLater => 'Şimdi Değil';
 
   @override
-  String get plannedDetectionTitle => 'Otomatik Algılama';
+  String get locationDeniedBannerMessage =>
+      'Konum izni kapalı. Haritayı manuel kullanabilirsiniz.';
 
   @override
-  String get plannedDetectionSubtitle =>
-      'Arka plan sensör analizi ile otomatik kayıt.';
+  String get locationOpenSettingsAction => 'Ayarları Aç';
+
+  @override
+  String get myLocationTooltip => 'Konumuma git';
+
+  @override
+  String get locationServiceDisabledMessage =>
+      'Konum servisleri kapalı. Konumunuzu görmek için GPS\'i açın.';
+
+  @override
+  String get locationUnavailableMessage =>
+      'Şu anda konum alınamadı. Tekrar deneyin.';
 }

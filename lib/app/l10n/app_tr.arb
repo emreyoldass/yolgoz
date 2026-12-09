@@ -1,15 +1,15 @@
 {
   "@@locale": "tr",
   "appTitle": "YolGöz",
-  "homeHeadline": "Çukur & Tümsek Haritası",
-  "homeSubtitle": "Telefon sensörleri ve topluluk bildirimleriyle yol bozukluklarını haritalandırın.",
-  "setupReadyBadge": "Kurulum Hazır",
   "switchLanguageTooltip": "Dili değiştir",
   "currentLanguageLabel": "TR",
-  "plannedMapTitle": "Harita Görünümü",
-  "plannedMapSubtitle": "Yakındaki çukur ve tümsekler haritada gösterilecek.",
-  "plannedReportTitle": "Hızlı Bildirim",
-  "plannedReportSubtitle": "Tek dokunuşla çukur veya tümsek bildirimi.",
-  "plannedDetectionTitle": "Otomatik Algılama",
-  "plannedDetectionSubtitle": "Arka plan sensör analizi ile otomatik kayıt."
+  "locationRationaleTitle": "Yakındaki Tehlikeler İçin Konum",
+  "locationRationaleBody": "Konumunuz yalnızca yakınınızdaki çukur ve tümsekleri göstermek için kullanılır. Rota geçmişi olarak asla kaydedilmez; konum izni olmadan da haritayı kullanabilirsiniz.",
+  "locationRationaleAllow": "Konuma İzin Ver",
+  "locationRationaleLater": "Şimdi Değil",
+  "locationDeniedBannerMessage": "Konum izni kapalı. Haritayı manuel kullanabilirsiniz.",
+  "locationOpenSettingsAction": "Ayarları Aç",
+  "myLocationTooltip": "Konumuma git",
+  "locationServiceDisabledMessage": "Konum servisleri kapalı. Konumunuzu görmek için GPS'i açın.",
+  "locationUnavailableMessage": "Şu anda konum alınamadı. Tekrar deneyin."
 }

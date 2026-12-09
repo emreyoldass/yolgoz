@@ -101,24 +101,6 @@ abstract class AppLocalizations {
   /// **'YolGöz'**
   String get appTitle;
 
-  /// No description provided for @homeHeadline.
-  ///
-  /// In tr, this message translates to:
-  /// **'Çukur & Tümsek Haritası'**
-  String get homeHeadline;
-
-  /// No description provided for @homeSubtitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Telefon sensörleri ve topluluk bildirimleriyle yol bozukluklarını haritalandırın.'**
-  String get homeSubtitle;
-
-  /// No description provided for @setupReadyBadge.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kurulum Hazır'**
-  String get setupReadyBadge;
-
   /// No description provided for @switchLanguageTooltip.
   ///
   /// In tr, this message translates to:
@@ -131,41 +113,59 @@ abstract class AppLocalizations {
   /// **'TR'**
   String get currentLanguageLabel;
 
-  /// No description provided for @plannedMapTitle.
+  /// No description provided for @locationRationaleTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Harita Görünümü'**
-  String get plannedMapTitle;
+  /// **'Yakındaki Tehlikeler İçin Konum'**
+  String get locationRationaleTitle;
 
-  /// No description provided for @plannedMapSubtitle.
+  /// No description provided for @locationRationaleBody.
   ///
   /// In tr, this message translates to:
-  /// **'Yakındaki çukur ve tümsekler haritada gösterilecek.'**
-  String get plannedMapSubtitle;
+  /// **'Konumunuz yalnızca yakınınızdaki çukur ve tümsekleri göstermek için kullanılır. Rota geçmişi olarak asla kaydedilmez; konum izni olmadan da haritayı kullanabilirsiniz.'**
+  String get locationRationaleBody;
 
-  /// No description provided for @plannedReportTitle.
+  /// No description provided for @locationRationaleAllow.
   ///
   /// In tr, this message translates to:
-  /// **'Hızlı Bildirim'**
-  String get plannedReportTitle;
+  /// **'Konuma İzin Ver'**
+  String get locationRationaleAllow;
 
-  /// No description provided for @plannedReportSubtitle.
+  /// No description provided for @locationRationaleLater.
   ///
   /// In tr, this message translates to:
-  /// **'Tek dokunuşla çukur veya tümsek bildirimi.'**
-  String get plannedReportSubtitle;
+  /// **'Şimdi Değil'**
+  String get locationRationaleLater;
 
-  /// No description provided for @plannedDetectionTitle.
+  /// No description provided for @locationDeniedBannerMessage.
   ///
   /// In tr, this message translates to:
-  /// **'Otomatik Algılama'**
-  String get plannedDetectionTitle;
+  /// **'Konum izni kapalı. Haritayı manuel kullanabilirsiniz.'**
+  String get locationDeniedBannerMessage;
 
-  /// No description provided for @plannedDetectionSubtitle.
+  /// No description provided for @locationOpenSettingsAction.
   ///
   /// In tr, this message translates to:
-  /// **'Arka plan sensör analizi ile otomatik kayıt.'**
-  String get plannedDetectionSubtitle;
+  /// **'Ayarları Aç'**
+  String get locationOpenSettingsAction;
+
+  /// No description provided for @myLocationTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konumuma git'**
+  String get myLocationTooltip;
+
+  /// No description provided for @locationServiceDisabledMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum servisleri kapalı. Konumunuzu görmek için GPS\'i açın.'**
+  String get locationServiceDisabledMessage;
+
+  /// No description provided for @locationUnavailableMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu anda konum alınamadı. Tekrar deneyin.'**
+  String get locationUnavailableMessage;
 }
 
 class _AppLocalizationsDelegate

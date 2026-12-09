@@ -13,39 +13,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'YolGöz';
 
   @override
-  String get homeHeadline => 'Pothole & Bump Map';
-
-  @override
-  String get homeSubtitle =>
-      'Map road hazards automatically using phone sensors and community reports.';
-
-  @override
-  String get setupReadyBadge => 'Setup Ready';
-
-  @override
   String get switchLanguageTooltip => 'Switch language';
 
   @override
   String get currentLanguageLabel => 'EN';
 
   @override
-  String get plannedMapTitle => 'Map View';
+  String get locationRationaleTitle => 'Location for Nearby Hazards';
 
   @override
-  String get plannedMapSubtitle =>
-      'Nearby potholes and speed bumps will appear here.';
+  String get locationRationaleBody =>
+      'Your location is used only to show nearby potholes and speed bumps. It is never stored as a route, and you can still use the map without granting permission.';
 
   @override
-  String get plannedReportTitle => 'Quick Report';
+  String get locationRationaleAllow => 'Allow Location';
 
   @override
-  String get plannedReportSubtitle =>
-      'One-tap manual pothole or speed bump reporting.';
+  String get locationRationaleLater => 'Not Now';
 
   @override
-  String get plannedDetectionTitle => 'Auto Detection';
+  String get locationDeniedBannerMessage =>
+      'Location access is off. You can still browse the map.';
 
   @override
-  String get plannedDetectionSubtitle =>
-      'Background sensor pipeline for automatic detection.';
+  String get locationOpenSettingsAction => 'Open Settings';
+
+  @override
+  String get myLocationTooltip => 'Center on my location';
+
+  @override
+  String get locationServiceDisabledMessage =>
+      'Location services are off. Turn on GPS to find your location.';
+
+  @override
+  String get locationUnavailableMessage =>
+      'Could not get your location right now. Please try again.';
 }

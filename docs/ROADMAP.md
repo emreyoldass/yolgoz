@@ -5,7 +5,7 @@
   - [ ] T-003 Supabase project and schema hardening (0002)
 - [ ] M1 MVP: map screen, manual report, hazards display, anonymous auth
   - [x] T-004 Supabase client and anonymous auth
-  - [ ] T-005 Map screen (MapLibre + OpenFreeMap) and location permission
+  - [x] T-005 Map screen (MapLibre + OpenFreeMap) and location permission
   - [ ] T-006 Hazards: load and display nearby hazards
   - [ ] T-007 Report domain, offline queue and sync
   - [ ] T-008 Manual report buttons with driver-safety warning
