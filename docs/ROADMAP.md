@@ -2,7 +2,7 @@
 - [ ] M0 Setup: repo, Flutter project, CI, Supabase project, migrations applied
   - [x] T-001 Flutter project setup
   - [ ] T-002 GitHub repo and green CI
-  - [ ] T-003 Supabase project and schema hardening (0002)
+  - [x] T-003 Supabase project and schema hardening (0002)
 - [x] M1 MVP: map screen, manual report, hazards display, anonymous auth
   - [x] T-004 Supabase client and anonymous auth
   - [x] T-005 Map screen (MapLibre + OpenFreeMap) and location permission
