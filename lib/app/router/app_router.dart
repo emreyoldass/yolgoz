@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:yolgoz/app/screens/home_placeholder_screen.dart';
+import 'package:yolgoz/features/map/presentation/map_screen.dart';
 
 /// Route path constants for YolGöz navigation.
 final class AppRoutes {
@@ -19,7 +19,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       GoRoute(
         path: AppRoutes.home,
         builder: (BuildContext context, GoRouterState state) =>
-            const HomePlaceholderScreen(),
+            const MapScreen(),
       ),
     ],
   );

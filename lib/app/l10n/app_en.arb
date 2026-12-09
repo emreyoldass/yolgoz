@@ -1,15 +1,15 @@
 {
   "@@locale": "en",
   "appTitle": "YolGöz",
-  "homeHeadline": "Pothole & Bump Map",
-  "homeSubtitle": "Map road hazards automatically using phone sensors and community reports.",
-  "setupReadyBadge": "Setup Ready",
   "switchLanguageTooltip": "Switch language",
   "currentLanguageLabel": "EN",
-  "plannedMapTitle": "Map View",
-  "plannedMapSubtitle": "Nearby potholes and speed bumps will appear here.",
-  "plannedReportTitle": "Quick Report",
-  "plannedReportSubtitle": "One-tap manual pothole or speed bump reporting.",
-  "plannedDetectionTitle": "Auto Detection",
-  "plannedDetectionSubtitle": "Background sensor pipeline for automatic detection."
+  "locationRationaleTitle": "Location for Nearby Hazards",
+  "locationRationaleBody": "Your location is used only to show nearby potholes and speed bumps. It is never stored as a route, and you can still use the map without granting permission.",
+  "locationRationaleAllow": "Allow Location",
+  "locationRationaleLater": "Not Now",
+  "locationDeniedBannerMessage": "Location access is off. You can still browse the map.",
+  "locationOpenSettingsAction": "Open Settings",
+  "myLocationTooltip": "Center on my location",
+  "locationServiceDisabledMessage": "Location services are off. Turn on GPS to find your location.",
+  "locationUnavailableMessage": "Could not get your location right now. Please try again."
 }
