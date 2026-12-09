@@ -1,5 +1,5 @@
 # T-005 Map screen (MapLibre + OpenFreeMap) with location permission
-- Status: Needs review
+- Status: Done
 - Milestone: M1
 - Suggested worker: strong coder worker (native map + permissions)
 - Branch: task/T-005-map-screen
@@ -74,3 +74,6 @@ Replace the placeholder home screen with a full-screen map. Ask for foreground l
   - `iOS` build was not executed on Windows (to be verified on macOS CI).
 
 ## Chief review
+**Decision: Done — approved for merge (2026-12-09).**
+
+Verified: `flutter analyze` 0 issues, `flutter test` 20/20 passed, `flutter build apk --debug --target-platform android-x64` built cleanly without `minSdk` changes. Scope strictly within allowed files, `LatLngPoint.toString()` redacted, zero coordinate logging, foreground-only permissions, localized rationale sheet before OS dialog, and clean `MapViewBuilder` seam. Reconciled `pubspec.yaml` / `pubspec.lock` with T-004 on merge to `main`. Live emulator tile/GPS verification can be run directly in VS Code on `phone_2`.
