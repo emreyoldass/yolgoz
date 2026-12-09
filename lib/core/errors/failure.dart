@@ -45,3 +45,12 @@ final class BackendUnavailableFailure extends Failure {
   /// Creates a [BackendUnavailableFailure].
   const BackendUnavailableFailure(super.message, {super.cause});
 }
+
+/// Failure caused by a permanent backend rejection (such as rate limits or constraint checks).
+final class ServerRejectionFailure extends Failure {
+  /// Creates a [ServerRejectionFailure] with an optional Postgres/PostgREST [code].
+  const ServerRejectionFailure(super.message, {this.code, super.cause});
+
+  /// Database or API error code (for example `P0001` or `23514`), if present.
+  final String? code;
+}
