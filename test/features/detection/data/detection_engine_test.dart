@@ -6,6 +6,7 @@ import 'package:yolgoz/core/config/detection_config.dart';
 import 'package:yolgoz/features/detection/data/activity_gate.dart';
 import 'package:yolgoz/features/detection/data/detection_engine.dart';
 import 'package:yolgoz/features/detection/data/detection_providers.dart';
+import 'package:yolgoz/features/detection/data/detection_service_runner.dart';
 import 'package:yolgoz/features/detection/data/gps_stream_source.dart';
 import 'package:yolgoz/features/detection/data/sensor_stream_source.dart';
 import 'package:yolgoz/features/detection/domain/accel_sample.dart';
@@ -416,16 +417,20 @@ void main() {
         final _FakeSensorStreamSource sensor = _FakeSensorStreamSource();
         final _FakeGpsStreamSource gps = _FakeGpsStreamSource();
         final _FakeReportRepository reportRepo = _FakeReportRepository();
+        final _FakeDetectionServiceRunner runner =
+            _FakeDetectionServiceRunner();
 
         final ProviderContainer container = ProviderContainer(
           overrides: [
             sensorStreamSourceProvider.overrideWithValue(sensor),
             gpsStreamSourceProvider.overrideWithValue(gps),
             enqueueReportProvider.overrideWithValue(EnqueueReport(reportRepo)),
+            detectionServiceRunnerProvider.overrideWithValue(runner),
           ],
         );
         addTearDown(() async {
           container.dispose();
+          await runner.dispose();
           await sensor.close();
           await gps.close();
         });
@@ -461,4 +466,36 @@ void main() {
       },
     );
   });
+}
+
+final class _FakeDetectionServiceRunner implements DetectionServiceRunner {
+  final StreamController<bool> _controller = StreamController<bool>.broadcast();
+  bool _running = false;
+
+  @override
+  bool get isSupported => true;
+
+  @override
+  bool get isRunning => _running;
+
+  @override
+  Stream<bool> get isRunningStream => _controller.stream;
+
+  @override
+  Future<bool> start(DetectionNotificationConfig notification) async {
+    _running = true;
+    _controller.add(true);
+    return true;
+  }
+
+  @override
+  Future<void> stop() async {
+    _running = false;
+    _controller.add(false);
+  }
+
+  @override
+  Future<void> dispose() async {
+    await _controller.close();
+  }
 }
