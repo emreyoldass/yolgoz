@@ -79,4 +79,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hazardSheetCloseAction => 'Close';
+
+  @override
+  String get reportPotholeButton => 'Report Pothole';
+
+  @override
+  String get reportBumpButton => 'Report Bump';
+
+  @override
+  String get driverSafetyWarningTitle => 'Driver Safety Warning';
+
+  @override
+  String get driverSafetyWarningBody =>
+      'Do not use your phone while driving. Report only when stopped, or ask a passenger to report.';
+
+  @override
+  String get driverSafetyWarningConfirm => 'I Understand';
+
+  @override
+  String get manualReportPotholeSuccess => 'Pothole reported';
+
+  @override
+  String get manualReportBumpSuccess => 'Speed bump reported';
+
+  @override
+  String get manualReportUndoAction => 'Undo';
+
+  @override
+  String get manualReportUndoneMessage => 'Report undone';
+
+  @override
+  String get manualReportLocationRequiredHint =>
+      'Location is needed to report. Tap to enable.';
+
+  @override
+  String get manualReportThrottledMessage =>
+      'Same hazard cannot be reported again within 10 seconds.';
+
+  @override
+  String get manualReportFailedMessage =>
+      'Could not save report. Please try again.';
 }

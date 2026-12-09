@@ -14,6 +14,7 @@ import 'package:yolgoz/features/map/presentation/location_denied_banner.dart';
 import 'package:yolgoz/features/map/presentation/location_rationale_sheet.dart';
 import 'package:yolgoz/features/map/presentation/map_providers.dart';
 import 'package:yolgoz/features/map/presentation/map_view_builder.dart';
+import 'package:yolgoz/features/report/presentation/manual_report_bar.dart';
 
 /// Full-screen map screen with permission rationale, Türkiye fallback, and hazards.
 class MapScreen extends ConsumerStatefulWidget {
@@ -235,22 +236,45 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 ),
               ),
             ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: state.isLocating
-            ? null
-            : () => unawaited(
-                ref.read(mapControllerProvider.notifier).recenterOnUser(),
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: 12,
+            child: SafeArea(
+              top: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: FloatingActionButton(
+                      onPressed: state.isLocating
+                          ? null
+                          : () => unawaited(
+                              ref
+                                  .read(mapControllerProvider.notifier)
+                                  .recenterOnUser(),
+                            ),
+                      tooltip: l10n.myLocationTooltip,
+                      child: state.isLocating
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                              ),
+                            )
+                          : const Icon(Icons.my_location),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const ManualReportBar(),
+                ],
               ),
-        tooltip: l10n.myLocationTooltip,
-        child: state.isLocating
-            ? const SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2.5),
-              )
-            : const Icon(Icons.my_location),
+            ),
+          ),
+        ],
       ),
     );
   }

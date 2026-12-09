@@ -20,5 +20,17 @@
   "hazardStatusPossiblyFixed": "Possibly fixed",
   "hazardConfidenceLabel": "Confidence: {percent}%",
   "hazardPossiblyFixedHint": "This hazard has not been re-confirmed recently.",
-  "hazardSheetCloseAction": "Close"
+  "hazardSheetCloseAction": "Close",
+  "reportPotholeButton": "Report Pothole",
+  "reportBumpButton": "Report Bump",
+  "driverSafetyWarningTitle": "Driver Safety Warning",
+  "driverSafetyWarningBody": "Do not use your phone while driving. Report only when stopped, or ask a passenger to report.",
+  "driverSafetyWarningConfirm": "I Understand",
+  "manualReportPotholeSuccess": "Pothole reported",
+  "manualReportBumpSuccess": "Speed bump reported",
+  "manualReportUndoAction": "Undo",
+  "manualReportUndoneMessage": "Report undone",
+  "manualReportLocationRequiredHint": "Location is needed to report. Tap to enable.",
+  "manualReportThrottledMessage": "Same hazard cannot be reported again within 10 seconds.",
+  "manualReportFailedMessage": "Could not save report. Please try again."
 }

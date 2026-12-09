@@ -27,5 +27,17 @@
     }
   },
   "hazardPossiblyFixedHint": "Bu tehlike uzun süredir yeniden doğrulanmadı.",
-  "hazardSheetCloseAction": "Kapat"
+  "hazardSheetCloseAction": "Kapat",
+  "reportPotholeButton": "Çukur Bildir",
+  "reportBumpButton": "Tümsek Bildir",
+  "driverSafetyWarningTitle": "Sürüş Güvenliği Uyarısı",
+  "driverSafetyWarningBody": "Sürüş sırasında telefonunuzu kullanmayın. Bildirimi yalnızca araç dururken yapın veya bir yolcudan yapmasını isteyin.",
+  "driverSafetyWarningConfirm": "Anladım",
+  "manualReportPotholeSuccess": "Çukur bildirildi",
+  "manualReportBumpSuccess": "Tümsek bildirildi",
+  "manualReportUndoAction": "Geri al",
+  "manualReportUndoneMessage": "Bildirim geri alındı",
+  "manualReportLocationRequiredHint": "Bildirim için konum gerekli. İzin vermek için dokunun.",
+  "manualReportThrottledMessage": "Aynı tehlike 10 saniye içinde tekrar bildirilemez.",
+  "manualReportFailedMessage": "Bildirim kaydedilemedi. Tekrar deneyin."
 }
