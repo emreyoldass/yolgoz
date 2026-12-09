@@ -5,14 +5,20 @@
       "name": "YolGöz (Debug)",
       "request": "launch",
       "type": "dart",
-      "program": "lib/main.dart"
+      "program": "lib/main.dart",
+      "toolArgs": [
+        "--dart-define-from-file=env/dev.json"
+      ]
     },
     {
       "name": "YolGöz (Profile)",
       "request": "launch",
       "type": "dart",
       "flutterMode": "profile",
-      "program": "lib/main.dart"
+      "program": "lib/main.dart",
+      "toolArgs": [
+        "--dart-define-from-file=env/dev.json"
+      ]
     }
   ]
 }
