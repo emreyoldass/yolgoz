@@ -1,5 +1,5 @@
 # T-007 Report domain, offline queue, and sync
-- Status: Needs review
+- Status: Done
 - Milestone: M1
 - Suggested worker: strong coder worker
 - Branch: task/T-007-report-queue
@@ -72,3 +72,6 @@ Build the offline-first report pipeline that manual reports (T-008) and, later, 
   - `Report` stores `double latitude` / `double longitude` rather than `LatLngPoint` because T-005 (`lib/features/map/**`) is in flight on another branch.
 
 ## Chief review
+- Decision: **Done** (approved for merge).
+- Checked scope (allowed files only; `hazard_type.dart` created per AC #1), pure-Dart domain, single-table `sqflite` queue with 7-day purge, `SupabaseReportRemote` INSERT-only WKT `POINT(lng lat)` + `P0001`/`23514` rejection handling, exponential backoff (max 5 min) and 50-item batching, coordinate redaction in `toString()`, `flutter analyze` (0 issues), and `flutter test` (55/55 passed).
+- Note: `Report` uses `latitude`/`longitude` doubles (branched before T-005); T-008 can pass `LatLngPoint` coordinates directly into `EnqueueReport`.
