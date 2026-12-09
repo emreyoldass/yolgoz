@@ -15,3 +15,18 @@ Setup: Flutter SDK, `flutter create .` inside this folder (keep existing files),
    flutter run
    ```
 4. VS Code configurations in `.vscode/launch.json` pass `--dart-define-from-file=env/dev.json` automatically, so ensure `env/dev.json` exists locally before launching from VS Code.
+
+## Development
+
+- **Flutter SDK:** `3.50.x` (`stable` channel).
+- **Run locally:** Copy `env/example.json` to `env/dev.json` (git-ignored) and run `flutter run --dart-define-from-file=env/dev.json` (or `flutter run` for offline/manual-only mode).
+- **Local checks:** Run the same checks as CI before opening a PR:
+  ```sh
+  flutter pub get
+  dart format --output=none --set-exit-if-changed lib test
+  flutter gen-l10n
+  git diff --exit-code lib/app/l10n/generated
+  flutter analyze
+  flutter test
+  ```
+- **CI:** GitHub Actions (`.github/workflows/ci.yml`) runs on every `pull_request` and on `push` to `main`. It pins Flutter `3.50.x` (`stable`) with dependency caching and verifies formatting, up-to-date localization files in `lib/app/l10n/generated`, static analysis, and all tests.
