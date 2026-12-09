@@ -3,12 +3,12 @@
   - [x] T-001 Flutter project setup
   - [ ] T-002 GitHub repo and green CI
   - [ ] T-003 Supabase project and schema hardening (0002)
-- [ ] M1 MVP: map screen, manual report, hazards display, anonymous auth
+- [x] M1 MVP: map screen, manual report, hazards display, anonymous auth
   - [x] T-004 Supabase client and anonymous auth
   - [x] T-005 Map screen (MapLibre + OpenFreeMap) and location permission
   - [x] T-006 Hazards: load and display nearby hazards
   - [x] T-007 Report domain, offline queue and sync
-  - [ ] T-008 Manual report buttons with driver-safety warning
+  - [x] T-008 Manual report buttons with driver-safety warning
 - [ ] M2 Detection: sensor pipeline, foreground service, replay-data tests, field test
 - [ ] M3 Smart data: clustering, confidence, "still there?" confirmation, fixed status
 - [ ] M4 Alerts & polish: proximity warning, battery tuning, KVKK notice, delete-my-data
