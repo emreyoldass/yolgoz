@@ -22,9 +22,7 @@ class HomePlaceholderScreen extends ConsumerWidget {
             onPressed: () => ref.read(localeProvider.notifier).toggleLocale(),
             icon: const Icon(Icons.language),
             label: Text(l10n.currentLanguageLabel),
-            style: TextButton.styleFrom(
-              foregroundColor: colors.onSurface,
-            ),
+            style: TextButton.styleFrom(foregroundColor: colors.onSurface),
           ),
         ],
       ),
@@ -87,10 +85,7 @@ class _HeroHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Chip(
-            label: Text(badgeText),
-            visualDensity: VisualDensity.compact,
-          ),
+          Chip(label: Text(badgeText), visualDensity: VisualDensity.compact),
           const SizedBox(height: 12),
           Text(
             headline,
