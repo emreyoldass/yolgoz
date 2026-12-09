@@ -1,28 +1,272 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
+import 'package:yolgoz/features/hazards/domain/geo_bounds.dart';
+import 'package:yolgoz/features/hazards/domain/hazard.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_status.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_type.dart';
 import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
 
-/// Abstraction over map camera updates so widget tests avoid native views.
+/// Bundled Flutter asset paths for hazard map markers.
+final class HazardMarkerAssets {
+  const HazardMarkerAssets._();
+
+  /// Asset path for pothole markers (resolved with 2.0x/3.0x variants).
+  static const String potholeIcon = 'assets/icons/hazard_pothole.png';
+
+  /// Asset path for speed-bump markers (resolved with 2.0x/3.0x variants).
+  static const String bumpIcon = 'assets/icons/hazard_bump.png';
+
+  /// Opacity applied to active hazard markers.
+  static const double activeIconOpacity = 1.0;
+
+  /// Dimmed opacity applied to `possibly_fixed` hazard markers.
+  static const double possiblyFixedIconOpacity = 0.45;
+}
+
+/// Builds MapLibre [SymbolOptions] for rendering [hazard] on the map.
+SymbolOptions symbolOptionsForHazard(Hazard hazard) {
+  final bool isPossiblyFixed = hazard.status == HazardStatus.possiblyFixed;
+  return SymbolOptions(
+    geometry: LatLng(hazard.position.latitude, hazard.position.longitude),
+    iconImage: switch (hazard.type) {
+      HazardType.pothole => HazardMarkerAssets.potholeIcon,
+      HazardType.bump => HazardMarkerAssets.bumpIcon,
+    },
+    iconOpacity: isPossiblyFixed
+        ? HazardMarkerAssets.possiblyFixedIconOpacity
+        : HazardMarkerAssets.activeIconOpacity,
+    iconSize: 1.0,
+    iconAnchor: 'center',
+    zIndex: isPossiblyFixed ? 1 : 2,
+  );
+}
+
+/// Snapshot of the map viewport reported when the camera becomes idle.
+final class MapViewportSnapshot {
+  /// Creates a [MapViewportSnapshot].
+  const MapViewportSnapshot({
+    required this.center,
+    required this.zoom,
+    this.bounds,
+  });
+
+  /// Current camera center coordinate.
+  final LatLngPoint center;
+
+  /// Current camera zoom level.
+  final double zoom;
+
+  /// Visible geographic bounds, when available from the underlying map view.
+  final GeoBounds? bounds;
+}
+
+/// Abstraction over map camera and marker updates so widget tests avoid native views.
 abstract interface class MapViewportController {
   /// Animates the map camera to [target] at [zoom].
   Future<void> animateTo(LatLngPoint target, {required double zoom});
+
+  /// Replaces displayed hazard markers with [hazards].
+  Future<void> setHazards(List<Hazard> hazards);
 }
 
 /// Production [MapViewportController] backed by [MapLibreMapController].
 final class MapLibreViewportController implements MapViewportController {
   /// Wraps a [MapLibreMapController].
-  const MapLibreViewportController(this._controller);
+  MapLibreViewportController(this._controller, {this.onHazardTapped});
 
   final MapLibreMapController _controller;
 
+  /// Callback invoked when a hazard marker symbol is tapped.
+  void Function(Hazard hazard)? onHazardTapped;
+
+  final Map<String, Hazard> _symbolToHazard = <String, Hazard>{};
+  List<Hazard> _latestHazards = const <Hazard>[];
+  List<Hazard> _renderedHazards = const <Hazard>[];
+
+  bool _styleLoaded = false;
+  bool _isSyncingSymbols = false;
+  bool _syncDirty = false;
+  bool _isDisposed = false;
+  bool _tapListenerRegistered = false;
+
   @override
   Future<void> animateTo(LatLngPoint target, {required double zoom}) async {
+    if (_isDisposed || _controller.isDisposed) {
+      return;
+    }
     await _controller.animateCamera(
       CameraUpdate.newLatLngZoom(
         LatLng(target.latitude, target.longitude),
         zoom,
       ),
     );
+  }
+
+  @override
+  Future<void> setHazards(List<Hazard> hazards) async {
+    _latestHazards = List<Hazard>.unmodifiable(hazards);
+    await _syncSymbols();
+  }
+
+  /// Must be called whenever the MapLibre style finishes loading.
+  Future<void> handleStyleLoaded() async {
+    if (_isDisposed || _controller.isDisposed) {
+      return;
+    }
+    _styleLoaded = true;
+    _renderedHazards = const <Hazard>[];
+
+    if (!_tapListenerRegistered) {
+      _controller.onSymbolTapped.add(_handleSymbolTap);
+      _tapListenerRegistered = true;
+    }
+
+    try {
+      await _controller.setSymbolIconAllowOverlap(true);
+      await _controller.setSymbolIconIgnorePlacement(true);
+    } on PlatformException {
+      // Style may reload concurrently; next style load re-applies settings.
+    }
+
+    await _syncSymbols();
+  }
+
+  /// Reads the current camera position and visible bounds from MapLibre.
+  Future<MapViewportSnapshot?> readViewportSnapshot() async {
+    if (_isDisposed || _controller.isDisposed) {
+      return null;
+    }
+
+    CameraPosition? position = _controller.cameraPosition;
+    if (!_isFiniteCameraPosition(position)) {
+      try {
+        position = await _controller.queryCameraPosition();
+      } on PlatformException {
+        return null;
+      }
+    }
+    if (!_isFiniteCameraPosition(position) || position == null) {
+      return null;
+    }
+
+    GeoBounds? bounds;
+    try {
+      final LatLngBounds region = await _controller.getVisibleRegion();
+      if (region.southwest.latitude.isFinite &&
+          region.southwest.longitude.isFinite &&
+          region.northeast.latitude.isFinite &&
+          region.northeast.longitude.isFinite) {
+        bounds = GeoBounds(
+          southwest: LatLngPoint(
+            latitude: region.southwest.latitude,
+            longitude: region.southwest.longitude,
+          ),
+          northeast: LatLngPoint(
+            latitude: region.northeast.latitude,
+            longitude: region.northeast.longitude,
+          ),
+        );
+      }
+    } on PlatformException {
+      bounds = null;
+    }
+
+    return MapViewportSnapshot(
+      center: LatLngPoint(
+        latitude: position.target.latitude,
+        longitude: position.target.longitude,
+      ),
+      zoom: position.zoom,
+      bounds: bounds,
+    );
+  }
+
+  /// Releases registered listeners when the host widget disposes.
+  void dispose() {
+    _isDisposed = true;
+    if (_tapListenerRegistered && !_controller.isDisposed) {
+      _controller.onSymbolTapped.remove(_handleSymbolTap);
+    }
+    _tapListenerRegistered = false;
+    _symbolToHazard.clear();
+  }
+
+  void _handleSymbolTap(Symbol symbol) {
+    final Hazard? hazard = _symbolToHazard[symbol.id];
+    if (hazard != null) {
+      onHazardTapped?.call(hazard);
+    }
+  }
+
+  static bool _isFiniteCameraPosition(CameraPosition? position) {
+    if (position == null) {
+      return false;
+    }
+    return position.zoom.isFinite &&
+        position.bearing.isFinite &&
+        position.tilt.isFinite &&
+        position.target.latitude.isFinite &&
+        position.target.longitude.isFinite;
+  }
+
+  Future<void> _syncSymbols() async {
+    if (!_styleLoaded || _isDisposed || _controller.isDisposed) {
+      return;
+    }
+    if (_isSyncingSymbols) {
+      _syncDirty = true;
+      return;
+    }
+
+    _isSyncingSymbols = true;
+    try {
+      do {
+        _syncDirty = false;
+        final List<Hazard> target = _latestHazards;
+        if (listEquals(_renderedHazards, target)) {
+          continue;
+        }
+        if (_isDisposed || _controller.isDisposed) {
+          return;
+        }
+
+        await _controller.clearSymbols();
+        _symbolToHazard.clear();
+
+        if (target.isEmpty) {
+          _renderedHazards = const <Hazard>[];
+          continue;
+        }
+        if (_isDisposed || _controller.isDisposed) {
+          return;
+        }
+
+        final List<SymbolOptions> options = <SymbolOptions>[
+          for (final Hazard hazard in target) symbolOptionsForHazard(hazard),
+        ];
+        final List<Map<String, dynamic>> data = <Map<String, dynamic>>[
+          for (final Hazard hazard in target)
+            <String, dynamic>{'hazardId': hazard.id},
+        ];
+
+        final List<Symbol> created = await _controller.addSymbols(
+          options,
+          data,
+        );
+        for (int i = 0; i < created.length && i < target.length; i++) {
+          _symbolToHazard[created[i].id] = target[i];
+        }
+        _renderedHazards = target;
+      } while (_syncDirty && !_isDisposed && !_controller.isDisposed);
+    } on PlatformException {
+      // Style reloads or map teardown can interrupt platform calls safely.
+    } finally {
+      _isSyncingSymbols = false;
+    }
   }
 }
 
@@ -35,6 +279,8 @@ final class MapViewConfig {
     required this.styleUrl,
     required this.myLocationEnabled,
     required this.onMapCreated,
+    this.onCameraIdle,
+    this.onHazardTapped,
   });
 
   /// Initial geographic center for the map camera.
@@ -51,6 +297,12 @@ final class MapViewConfig {
 
   /// Callback invoked once the underlying map viewport controller is ready.
   final void Function(MapViewportController controller) onMapCreated;
+
+  /// Callback invoked whenever the map camera becomes idle.
+  final void Function(MapViewportSnapshot snapshot)? onCameraIdle;
+
+  /// Callback invoked when the user taps a rendered hazard marker.
+  final void Function(Hazard hazard)? onHazardTapped;
 }
 
 /// Builder signature for creating the map widget behind a test seam.
@@ -58,25 +310,87 @@ typedef MapViewBuilder = Widget Function(MapViewConfig config);
 
 /// Default [MapViewBuilder] rendering a live [MapLibreMap].
 Widget buildMapLibreMapView(MapViewConfig config) {
-  return MapLibreMap(
-    initialCameraPosition: CameraPosition(
-      target: LatLng(
-        config.initialTarget.latitude,
-        config.initialTarget.longitude,
+  return _MapLibreMapHost(config: config);
+}
+
+class _MapLibreMapHost extends StatefulWidget {
+  const _MapLibreMapHost({required this.config});
+
+  final MapViewConfig config;
+
+  @override
+  State<_MapLibreMapHost> createState() => _MapLibreMapHostState();
+}
+
+class _MapLibreMapHostState extends State<_MapLibreMapHost> {
+  MapLibreViewportController? _viewportController;
+
+  @override
+  void didUpdateWidget(_MapLibreMapHost oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _viewportController?.onHazardTapped = widget.config.onHazardTapped;
+  }
+
+  @override
+  void dispose() {
+    _viewportController?.dispose();
+    _viewportController = null;
+    super.dispose();
+  }
+
+  Future<void> _emitViewportIdle() async {
+    final MapLibreViewportController? controller = _viewportController;
+    final void Function(MapViewportSnapshot snapshot)? onCameraIdle =
+        widget.config.onCameraIdle;
+    if (controller == null || onCameraIdle == null) {
+      return;
+    }
+    final MapViewportSnapshot? snapshot = await controller
+        .readViewportSnapshot();
+    if (!mounted || snapshot == null) {
+      return;
+    }
+    widget.config.onCameraIdle?.call(snapshot);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MapLibreMap(
+      initialCameraPosition: CameraPosition(
+        target: LatLng(
+          widget.config.initialTarget.latitude,
+          widget.config.initialTarget.longitude,
+        ),
+        zoom: widget.config.initialZoom,
       ),
-      zoom: config.initialZoom,
-    ),
-    styleString: config.styleUrl,
-    myLocationEnabled: config.myLocationEnabled,
-    myLocationTrackingMode: MyLocationTrackingMode.none,
-    myLocationRenderMode: MyLocationRenderMode.normal,
-    compassEnabled: true,
-    compassViewPosition: CompassViewPosition.topLeft,
-    logoEnabled: false,
-    attributionEnabled: true,
-    attributionButtonPosition: AttributionButtonPosition.bottomLeft,
-    onMapCreated: (MapLibreMapController controller) {
-      config.onMapCreated(MapLibreViewportController(controller));
-    },
-  );
+      styleString: widget.config.styleUrl,
+      trackCameraPosition: true,
+      myLocationEnabled: widget.config.myLocationEnabled,
+      myLocationTrackingMode: MyLocationTrackingMode.none,
+      myLocationRenderMode: MyLocationRenderMode.normal,
+      compassEnabled: true,
+      compassViewPosition: CompassViewPosition.topLeft,
+      logoEnabled: false,
+      attributionEnabled: true,
+      attributionButtonPosition: AttributionButtonPosition.bottomLeft,
+      onMapCreated: (MapLibreMapController controller) {
+        final MapLibreViewportController viewport = MapLibreViewportController(
+          controller,
+          onHazardTapped: widget.config.onHazardTapped,
+        );
+        _viewportController = viewport;
+        widget.config.onMapCreated(viewport);
+      },
+      onStyleLoadedCallback: () {
+        final MapLibreViewportController? viewport = _viewportController;
+        if (viewport == null) {
+          return;
+        }
+        unawaited(
+          viewport.handleStyleLoaded().then((_) => _emitViewportIdle()),
+        );
+      },
+      onCameraIdle: () => unawaited(_emitViewportIdle()),
+    );
+  }
 }

@@ -166,6 +166,60 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Şu anda konum alınamadı. Tekrar deneyin.'**
   String get locationUnavailableMessage;
+
+  /// No description provided for @offlineModeChipLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimdışı'**
+  String get offlineModeChipLabel;
+
+  /// No description provided for @offlineModeTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sunucuya ulaşılamıyor. Harita çevrimdışı modda.'**
+  String get offlineModeTooltip;
+
+  /// No description provided for @hazardTypePothole.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çukur'**
+  String get hazardTypePothole;
+
+  /// No description provided for @hazardTypeBump.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümsek'**
+  String get hazardTypeBump;
+
+  /// No description provided for @hazardStatusActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif'**
+  String get hazardStatusActive;
+
+  /// No description provided for @hazardStatusPossiblyFixed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onarılmış olabilir'**
+  String get hazardStatusPossiblyFixed;
+
+  /// No description provided for @hazardConfidenceLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güven: %{percent}'**
+  String hazardConfidenceLabel(int percent);
+
+  /// No description provided for @hazardPossiblyFixedHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu tehlike uzun süredir yeniden doğrulanmadı.'**
+  String get hazardPossiblyFixedHint;
+
+  /// No description provided for @hazardSheetCloseAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get hazardSheetCloseAction;
 }
 
 class _AppLocalizationsDelegate

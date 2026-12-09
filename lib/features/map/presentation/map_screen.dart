@@ -4,6 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yolgoz/app/l10n/generated/app_localizations.dart';
 import 'package:yolgoz/app/locale_provider.dart';
+import 'package:yolgoz/features/hazards/domain/hazard.dart';
+import 'package:yolgoz/features/hazards/presentation/hazard_detail_sheet.dart';
+import 'package:yolgoz/features/hazards/presentation/hazards_providers.dart';
+import 'package:yolgoz/features/hazards/presentation/offline_status_chip.dart';
 import 'package:yolgoz/features/map/domain/location_permission_status.dart';
 import 'package:yolgoz/features/map/domain/map_constants.dart';
 import 'package:yolgoz/features/map/presentation/location_denied_banner.dart';
@@ -11,7 +15,7 @@ import 'package:yolgoz/features/map/presentation/location_rationale_sheet.dart';
 import 'package:yolgoz/features/map/presentation/map_providers.dart';
 import 'package:yolgoz/features/map/presentation/map_view_builder.dart';
 
-/// Full-screen map screen with permission rationale and Türkiye fallback.
+/// Full-screen map screen with permission rationale, Türkiye fallback, and hazards.
 class MapScreen extends ConsumerStatefulWidget {
   /// Creates a [MapScreen].
   const MapScreen({super.key});
@@ -62,6 +66,31 @@ class _MapScreenState extends ConsumerState<MapScreen>
         controller.animateTo(state.cameraTarget, zoom: state.cameraZoom),
       );
     }
+
+    final List<Hazard> hazards = ref.read(hazardsControllerProvider).hazards;
+    if (hazards.isNotEmpty) {
+      unawaited(controller.setHazards(hazards));
+    }
+  }
+
+  void _handleCameraIdle(MapViewportSnapshot snapshot) {
+    if (!mounted) {
+      return;
+    }
+    ref
+        .read(hazardsControllerProvider.notifier)
+        .onViewportIdle(
+          center: snapshot.center,
+          zoom: snapshot.zoom,
+          bounds: snapshot.bounds,
+        );
+  }
+
+  void _handleHazardTapped(Hazard hazard) {
+    if (!mounted) {
+      return;
+    }
+    unawaited(showHazardDetailSheet(context, hazard));
   }
 
   Future<void> _showRationaleSheet() async {
@@ -107,7 +136,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
     final MapViewState state = ref.watch(mapControllerProvider);
+    final HazardsViewState hazardsState = ref.watch(hazardsControllerProvider);
     final MapViewBuilder mapViewBuilder = ref.watch(mapViewBuilderProvider);
+    final bool showOfflineChip = !hazardsState.isBackendAvailable;
 
     ref.listen<MapViewState>(mapControllerProvider, (
       MapViewState? previous,
@@ -132,6 +163,15 @@ class _MapScreenState extends ConsumerState<MapScreen>
       final int prevErrors = previous?.errorEventCount ?? 0;
       if (next.errorEventCount > prevErrors && next.errorReason != null) {
         _showLocationError(next.errorReason!);
+      }
+    });
+
+    ref.listen<HazardsViewState>(hazardsControllerProvider, (
+      HazardsViewState? previous,
+      HazardsViewState next,
+    ) {
+      if (_viewportController != null && previous?.hazards != next.hazards) {
+        unawaited(_viewportController!.setHazards(next.hazards));
       }
     });
 
@@ -160,20 +200,38 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 styleUrl: MapConstants.openFreeMapStyleUrl,
                 myLocationEnabled: state.myLocationEnabled,
                 onMapCreated: _handleMapCreated,
+                onCameraIdle: _handleCameraIdle,
+                onHazardTapped: _handleHazardTapped,
               ),
             ),
           ),
-          if (state.showDeniedBanner)
+          if (state.showDeniedBanner || showOfflineChip)
             Positioned(
               top: 12,
               left: 12,
               right: 12,
               child: SafeArea(
                 bottom: false,
-                child: LocationDeniedBanner(
-                  onOpenSettings: () => unawaited(
-                    ref.read(mapControllerProvider.notifier).openAppSettings(),
-                  ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    if (state.showDeniedBanner)
+                      LocationDeniedBanner(
+                        onOpenSettings: () => unawaited(
+                          ref
+                              .read(mapControllerProvider.notifier)
+                              .openAppSettings(),
+                        ),
+                      ),
+                    if (state.showDeniedBanner && showOfflineChip)
+                      const SizedBox(height: 8),
+                    if (showOfflineChip)
+                      const Align(
+                        alignment: Alignment.centerRight,
+                        child: OfflineStatusChip(),
+                      ),
+                  ],
                 ),
               ),
             ),
