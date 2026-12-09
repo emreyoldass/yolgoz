@@ -1,5 +1,5 @@
 # T-004 Supabase client and anonymous auth
-- Status: Needs review
+- Status: Done
 - Milestone: M1
 - Suggested worker: strong coder worker
 - Branch: task/T-004-supabase-auth
@@ -71,3 +71,6 @@ Connect the app to Supabase and sign every install in anonymously, so `auth.uid(
   - If `env/dev.json` does not exist locally yet, VS Code launch configurations in `.vscode/launch.json` require copying `env/example.json` to `env/dev.json` first (since `--dart-define-from-file=env/dev.json` expects the file to exist), whereas CLI `flutter run` without that flag runs directly in manual-only/offline mode.
 
 ## Chief review
+**Decision: Done — approved for merge (2026-12-09).**
+
+Verified: `flutter analyze` 0 issues, `flutter test` 25/25 passed. Scope strictly within allowed files, Supabase isolated to `core/supabase/`, `SupabaseConfig.toString()` redacts `anonKey`, `env/*.json` git-ignored, offline/unconfigured fallback degrades cleanly to `BackendStatus.unavailable`. Live anonymous sign-in check remains pending until owner creates the Supabase project (T-003).
