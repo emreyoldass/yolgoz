@@ -1,5 +1,5 @@
 # T-003 Supabase project and schema hardening (migration 0002)
-- Status: Backlog
+- Status: Needs review (waiting for the owner to apply the migrations)
 - Milestone: M0
 - Suggested worker: Chief (SQL/RLS is Chief-owned per `00-roles.md`) + owner action
 - Branch: task/T-003-supabase-schema
@@ -38,5 +38,9 @@ Stand up the free-tier Supabase project, apply `0001_init.sql`, and add `0002_ha
 ## Questions for Chief
 
 ## Worker report
-
+Written by the Chief (SQL is Chief-owned).
+- `supabase/migrations/0002_hardening.sql`: `guard_report_insert` BEFORE trigger (30/hour per device, same type within 10 m in under 60 s rejected with `P0001`, server-side `created_at`), check constraints, `purge_old_reports()` (180 days), `mark_stale_hazards()` (90 days becomes `possibly_fixed`), daily `pg_cron` job at 03:15 UTC, bounded `nearby_hazards` (10 km, 500 rows, nearest first), explicit revoke/grant, `delete_my_reports()` RPC.
+- `supabase/README.md`: apply order, key placement, client contract, manual SQL check.
+- **Deviation from the card:** `reports` gets an `insert` grant only. There is no `delete` grant, because a client DELETE with a WHERE clause needs SELECT privilege, which would expose other devices' rows. Delete-my-data goes through the `SECURITY DEFINER` RPC `delete_my_reports()` instead. Recorded in DECISIONS.
+- **Limits:** not executed against a real database yet (there is no local Postgres). It is verified when the owner applies it and runs the manual check in `supabase/README.md`.
 ## Chief review

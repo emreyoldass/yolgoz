@@ -10,3 +10,4 @@
 | 2026-12-09 | Generated l10n is committed; CI checks it is up to date | CI works without a codegen step, and drift is still caught |
 | 2026-12-09 | Server rate limit: 30 reports/device/hour + 60 s same-spot dedupe | Protects free-tier quota and data quality (T-003) |
 | 2026-12-09 | Retention: reports 180 days; hazards unseen 90 days become `possibly_fixed` | Free-tier storage + data freshness (T-003) |
+| 2026-12-09 | Clients have no SELECT/DELETE on `reports`; delete-my-data via `delete_my_reports()` RPC | A DELETE with a WHERE clause needs SELECT and would expose other devices' rows (T-003) |
