@@ -220,6 +220,78 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kapat'**
   String get hazardSheetCloseAction;
+
+  /// No description provided for @reportPotholeButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çukur Bildir'**
+  String get reportPotholeButton;
+
+  /// No description provided for @reportBumpButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümsek Bildir'**
+  String get reportBumpButton;
+
+  /// No description provided for @driverSafetyWarningTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürüş Güvenliği Uyarısı'**
+  String get driverSafetyWarningTitle;
+
+  /// No description provided for @driverSafetyWarningBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürüş sırasında telefonunuzu kullanmayın. Bildirimi yalnızca araç dururken yapın veya bir yolcudan yapmasını isteyin.'**
+  String get driverSafetyWarningBody;
+
+  /// No description provided for @driverSafetyWarningConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anladım'**
+  String get driverSafetyWarningConfirm;
+
+  /// No description provided for @manualReportPotholeSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çukur bildirildi'**
+  String get manualReportPotholeSuccess;
+
+  /// No description provided for @manualReportBumpSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümsek bildirildi'**
+  String get manualReportBumpSuccess;
+
+  /// No description provided for @manualReportUndoAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri al'**
+  String get manualReportUndoAction;
+
+  /// No description provided for @manualReportUndoneMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim geri alındı'**
+  String get manualReportUndoneMessage;
+
+  /// No description provided for @manualReportLocationRequiredHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim için konum gerekli. İzin vermek için dokunun.'**
+  String get manualReportLocationRequiredHint;
+
+  /// No description provided for @manualReportThrottledMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı tehlike 10 saniye içinde tekrar bildirilemez.'**
+  String get manualReportThrottledMessage;
+
+  /// No description provided for @manualReportFailedMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim kaydedilemedi. Tekrar deneyin.'**
+  String get manualReportFailedMessage;
 }
 
 class _AppLocalizationsDelegate

@@ -79,4 +79,44 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get hazardSheetCloseAction => 'Kapat';
+
+  @override
+  String get reportPotholeButton => 'Çukur Bildir';
+
+  @override
+  String get reportBumpButton => 'Tümsek Bildir';
+
+  @override
+  String get driverSafetyWarningTitle => 'Sürüş Güvenliği Uyarısı';
+
+  @override
+  String get driverSafetyWarningBody =>
+      'Sürüş sırasında telefonunuzu kullanmayın. Bildirimi yalnızca araç dururken yapın veya bir yolcudan yapmasını isteyin.';
+
+  @override
+  String get driverSafetyWarningConfirm => 'Anladım';
+
+  @override
+  String get manualReportPotholeSuccess => 'Çukur bildirildi';
+
+  @override
+  String get manualReportBumpSuccess => 'Tümsek bildirildi';
+
+  @override
+  String get manualReportUndoAction => 'Geri al';
+
+  @override
+  String get manualReportUndoneMessage => 'Bildirim geri alındı';
+
+  @override
+  String get manualReportLocationRequiredHint =>
+      'Bildirim için konum gerekli. İzin vermek için dokunun.';
+
+  @override
+  String get manualReportThrottledMessage =>
+      'Aynı tehlike 10 saniye içinde tekrar bildirilemez.';
+
+  @override
+  String get manualReportFailedMessage =>
+      'Bildirim kaydedilemedi. Tekrar deneyin.';
 }
