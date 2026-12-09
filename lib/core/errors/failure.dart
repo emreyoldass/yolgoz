@@ -1,0 +1,35 @@
+/// Base typed failure for explicit error handling across layers.
+sealed class Failure {
+  /// Creates a typed [Failure] with a human-readable diagnostic [message].
+  const Failure(this.message, {this.cause});
+
+  /// Diagnostic message describing what failed.
+  final String message;
+
+  /// Optional underlying exception or error object.
+  final Object? cause;
+}
+
+/// Failure caused by an unexpected runtime error.
+final class UnexpectedFailure extends Failure {
+  /// Creates an [UnexpectedFailure].
+  const UnexpectedFailure(super.message, {super.cause});
+}
+
+/// Failure caused by invalid input or domain rule violation.
+final class ValidationFailure extends Failure {
+  /// Creates a [ValidationFailure].
+  const ValidationFailure(super.message, {super.cause});
+}
+
+/// Failure caused by local storage read/write errors.
+final class StorageFailure extends Failure {
+  /// Creates a [StorageFailure].
+  const StorageFailure(super.message, {super.cause});
+}
+
+/// Failure caused by network or remote backend errors.
+final class NetworkFailure extends Failure {
+  /// Creates a [NetworkFailure].
+  const NetworkFailure(super.message, {super.cause});
+}

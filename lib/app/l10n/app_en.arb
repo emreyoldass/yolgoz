@@ -1,0 +1,15 @@
+{
+  "@@locale": "en",
+  "appTitle": "YolGöz",
+  "homeHeadline": "Pothole & Bump Map",
+  "homeSubtitle": "Map road hazards automatically using phone sensors and community reports.",
+  "setupReadyBadge": "Setup Ready",
+  "switchLanguageTooltip": "Switch language",
+  "currentLanguageLabel": "EN",
+  "plannedMapTitle": "Map View",
+  "plannedMapSubtitle": "Nearby potholes and speed bumps will appear here.",
+  "plannedReportTitle": "Quick Report",
+  "plannedReportSubtitle": "One-tap manual pothole or speed bump reporting.",
+  "plannedDetectionTitle": "Auto Detection",
+  "plannedDetectionSubtitle": "Background sensor pipeline for automatic detection."
+}
