@@ -12,7 +12,7 @@
 - [ ] M2 Detection: sensor pipeline, foreground service, replay-data tests, field test
   - [x] T-009 Detection config, domain models, and pure-Dart signal pipeline
   - [x] T-010 Sensor and GPS stream adapters with report queue wiring
-  - [ ] T-011 Android foreground service for background detection
+  - [x] T-011 Android foreground service for background detection
   - [ ] T-012 Auto-detection toggle UI, permission rationale, and field-test recorder
 - [ ] M3 Smart data: clustering, confidence, "still there?" confirmation, fixed status
 - [ ] M4 Alerts & polish: proximity warning, battery tuning, KVKK notice, delete-my-data
