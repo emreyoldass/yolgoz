@@ -176,5 +176,6 @@
   "settingsThemeSubtitle": "Gece sürüşü için koyu tema seçebilirsiniz",
   "themeModeSystem": "Sistem",
   "themeModeLight": "Açık",
-  "themeModeDark": "Koyu"
+  "themeModeDark": "Koyu",
+  "settingsMapAttribution": "Harita verisi: © OpenStreetMap katkıda bulunanları · OpenFreeMap"
 }

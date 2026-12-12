@@ -784,6 +784,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Koyu'**
   String get themeModeDark;
+
+  /// No description provided for @settingsMapAttribution.
+  ///
+  /// In tr, this message translates to:
+  /// **'Harita verisi: © OpenStreetMap katkıda bulunanları · OpenFreeMap'**
+  String get settingsMapAttribution;
 }
 
 class _AppLocalizationsDelegate
