@@ -1,5 +1,5 @@
 # T-021 Spoken Turkish/English proximity voice alerts (`flutter_tts`)
-- Status: Needs review
+- Status: Done
 - Milestone: M6
 - Suggested worker: strong coder worker
 - Branch: task/T-021-voice-alerts
@@ -61,3 +61,5 @@ Speak concise, driver-safe Turkish/English voice warnings (*"İleride çukur var
   - Uses default on-device TTS engine; custom voice packs and background-isolate audio ducking are out of scope per the task card.
 
 ## Chief review
+- Decision: **Done** (approved for merge).
+- Checked scope (only `flutter_tts` added; allowed files only), lazy-initialized `FlutterTtsVoiceAlertSpeaker` with graceful error handling and overlapping-utterance cancellation, `voiceAlertsEnabledProvider` persisted in `shared_preferences`, TR/EN spoken prompts wired into `ProximityAlertsController`, Settings **"Sesli Uyarılar"** switch disabled when proximity alerts are off, `flutter gen-l10n` (0 diff), `dart format` (0 changed), `flutter analyze` (0 issues), and `flutter test` (all passing).
