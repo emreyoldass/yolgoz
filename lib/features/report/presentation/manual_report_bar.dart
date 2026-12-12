@@ -119,8 +119,9 @@ class ManualReportBar extends ConsumerWidget {
           ..showSnackBar(
             SnackBar(
               behavior: SnackBarBehavior.floating,
-              margin: const EdgeInsets.fromLTRB(12, 0, 12, 88),
+              margin: const EdgeInsets.fromLTRB(12, 0, 80, 108),
               duration: const Duration(seconds: 5),
+              persist: false,
               content: Text(message),
               action: SnackBarAction(
                 label: l10n.manualReportUndoAction,
@@ -143,7 +144,7 @@ class ManualReportBar extends ConsumerWidget {
           ..showSnackBar(
             SnackBar(
               behavior: SnackBarBehavior.floating,
-              margin: const EdgeInsets.fromLTRB(12, 0, 12, 88),
+              margin: const EdgeInsets.fromLTRB(12, 0, 80, 108),
               content: Text(l10n.manualReportThrottledMessage),
             ),
           );
@@ -163,7 +164,7 @@ class ManualReportBar extends ConsumerWidget {
           ..showSnackBar(
             SnackBar(
               behavior: SnackBarBehavior.floating,
-              margin: const EdgeInsets.fromLTRB(12, 0, 12, 88),
+              margin: const EdgeInsets.fromLTRB(12, 0, 80, 108),
               content: Text(message),
             ),
           );
@@ -173,7 +174,7 @@ class ManualReportBar extends ConsumerWidget {
           ..showSnackBar(
             SnackBar(
               behavior: SnackBarBehavior.floating,
-              margin: const EdgeInsets.fromLTRB(12, 0, 12, 88),
+              margin: const EdgeInsets.fromLTRB(12, 0, 80, 108),
               content: Text(l10n.manualReportFailedMessage),
             ),
           );
