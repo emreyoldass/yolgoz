@@ -9,6 +9,7 @@ import 'package:yolgoz/features/hazards/data/supabase_hazard_repository.dart';
 import 'package:yolgoz/features/hazards/data/unavailable_hazard_repository.dart';
 import 'package:yolgoz/features/hazards/domain/hazard.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_repository.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_severity.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_status.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_type.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_verdict.dart';
@@ -162,6 +163,116 @@ void main() {
       expect(hazards[2].uniqueDevices, 1);
       expect(hazards[3].status, HazardStatus.unconfirmed);
       expect(hazards[3].uniqueDevices, 1);
+    },
+  );
+
+  test(
+    'parses optional max_magnitude defensively without failing rows',
+    () async {
+      fakeRpc.nextResponse = <dynamic>[
+        <String, dynamic>{
+          'id': 'mag-double',
+          'type': 'pothole',
+          'lat': 41.01,
+          'lng': 28.98,
+          'confidence': 0.2,
+          'status': 'active',
+          'max_magnitude': 15.2,
+        },
+        <String, dynamic>{
+          'id': 'mag-int',
+          'type': 'bump',
+          'lat': 41.02,
+          'lng': 28.99,
+          'confidence': 0.9,
+          'status': 'active',
+          'max_magnitude': 10,
+        },
+        <String, dynamic>{
+          'id': 'mag-zero',
+          'type': 'pothole',
+          'lat': 41.03,
+          'lng': 28.97,
+          'confidence': 0.9,
+          'status': 'active',
+          'max_magnitude': 0,
+        },
+        <String, dynamic>{
+          'id': 'mag-negative',
+          'type': 'pothole',
+          'lat': 41.04,
+          'lng': 28.96,
+          'confidence': 0.85,
+          'status': 'active',
+          'max_magnitude': -3.5,
+        },
+        <String, dynamic>{
+          'id': 'mag-nan',
+          'type': 'bump',
+          'lat': 41.05,
+          'lng': 28.95,
+          'confidence': 0.5,
+          'status': 'active',
+          'max_magnitude': double.nan,
+        },
+        <String, dynamic>{
+          'id': 'mag-inf',
+          'type': 'bump',
+          'lat': 41.06,
+          'lng': 28.94,
+          'confidence': 0.2,
+          'status': 'active',
+          'max_magnitude': double.infinity,
+        },
+        <String, dynamic>{
+          'id': 'mag-string',
+          'type': 'pothole',
+          'lat': 41.07,
+          'lng': 28.93,
+          'confidence': 0.6,
+          'status': 'active',
+          'max_magnitude': '14.5',
+        },
+        <String, dynamic>{
+          'id': 'mag-null',
+          'type': 'pothole',
+          'lat': 41.08,
+          'lng': 28.92,
+          'confidence': 0.3,
+          'status': 'active',
+          'max_magnitude': null,
+        },
+      ];
+
+      final HazardsResult result = await repository.nearby(istanbul, 2500.0);
+
+      expect(result, isA<HazardsSuccess>());
+      final List<Hazard> hazards = result.hazardsOrNull!;
+      expect(hazards, hasLength(8));
+
+      expect(hazards[0].maxMagnitude, 15.2);
+      expect(hazards[0].severity, HazardSeverity.severe);
+
+      expect(hazards[1].maxMagnitude, 10.0);
+      expect(hazards[1].severity, HazardSeverity.moderate);
+
+      expect(hazards[2].maxMagnitude, 0.0);
+      expect(hazards[2].severity, HazardSeverity.mild);
+
+      expect(hazards[3].maxMagnitude, isNull);
+      expect(hazards[3].severity, HazardSeverity.severe);
+
+      expect(hazards[4].maxMagnitude, isNull);
+      expect(hazards[4].severity, HazardSeverity.moderate);
+
+      expect(hazards[5].maxMagnitude, isNull);
+      expect(hazards[5].severity, HazardSeverity.mild);
+
+      expect(hazards[6].maxMagnitude, isNull);
+      expect(hazards[6].severity, HazardSeverity.moderate);
+
+      expect(hazards[7].maxMagnitude, isNull);
+      expect(hazards[7].severity, HazardSeverity.mild);
     },
   );
 

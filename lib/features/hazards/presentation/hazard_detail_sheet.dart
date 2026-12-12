@@ -4,6 +4,7 @@ import 'package:yolgoz/app/l10n/generated/app_localizations.dart';
 import 'package:yolgoz/core/errors/failure.dart';
 import 'package:yolgoz/features/hazards/domain/hazard.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_repository.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_severity.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_status.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_type.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_verdict.dart';
@@ -118,6 +119,7 @@ class _HazardDetailSheetState extends ConsumerState<HazardDetailSheet> {
     final bool canVote = isBackendAvailable && !_isSubmitting;
 
     final Hazard hazard = widget.hazard;
+    final HazardSeverity severity = hazard.severity;
     final bool isPothole = hazard.type == HazardType.pothole;
     final bool isUnconfirmed = _status == HazardStatus.unconfirmed;
     final bool isPossiblyFixed = _status == HazardStatus.possiblyFixed;
@@ -151,6 +153,22 @@ class _HazardDetailSheetState extends ConsumerState<HazardDetailSheet> {
         colors.surfaceContainerHighest,
         colors.onSurfaceVariant,
       ),
+    };
+    final String severityLabel = switch (severity) {
+      HazardSeverity.mild => l10n.hazardSeverityMild,
+      HazardSeverity.moderate => l10n.hazardSeverityModerate,
+      HazardSeverity.severe => l10n.hazardSeveritySevere,
+    };
+    final (Color severityBg, Color severityFg) = switch (severity) {
+      HazardSeverity.mild => (
+        colors.surfaceContainerHighest,
+        colors.onSurfaceVariant,
+      ),
+      HazardSeverity.moderate => (
+        colors.tertiaryContainer,
+        colors.onTertiaryContainer,
+      ),
+      HazardSeverity.severe => (colors.errorContainer, colors.onErrorContainer),
     };
 
     final String progressLabel = isUnconfirmed
@@ -197,22 +215,60 @@ class _HazardDetailSheetState extends ConsumerState<HazardDetailSheet> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: badgeBg,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          statusLabel,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: badgeFg,
-                            fontWeight: FontWeight.w600,
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: <Widget>[
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: badgeBg,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              statusLabel,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: badgeFg,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ),
-                        ),
+                          Container(
+                            key: const Key('hazard_severity_chip'),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: severityBg,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                if (severity ==
+                                    HazardSeverity.severe) ...<Widget>[
+                                  Icon(
+                                    Icons.warning_amber_rounded,
+                                    size: 14,
+                                    color: severityFg,
+                                  ),
+                                  const SizedBox(width: 4),
+                                ],
+                                Text(
+                                  severityLabel,
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: severityFg,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

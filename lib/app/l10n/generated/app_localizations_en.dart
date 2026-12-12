@@ -74,6 +74,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hazardStatusPossiblyFixed => 'Possibly fixed';
 
   @override
+  String get hazardSeverityMild => 'Mild';
+
+  @override
+  String get hazardSeverityModerate => 'Moderate';
+
+  @override
+  String get hazardSeveritySevere => 'Severe';
+
+  @override
   String hazardConfidenceLabel(int percent) {
     return 'Confidence: $percent%';
   }

@@ -237,6 +237,9 @@ final class SupabaseHazardRepository implements HazardRepository {
       rawRow['unique_devices'],
       fallback: 1,
     );
+    final double? maxMagnitude = _parseNonNegativeFiniteDouble(
+      rawRow['max_magnitude'],
+    );
 
     return Hazard(
       id: id,
@@ -245,6 +248,7 @@ final class SupabaseHazardRepository implements HazardRepository {
       confidence: rawConfidence.clamp(0.0, 1.0),
       status: status,
       uniqueDevices: uniqueDevices,
+      maxMagnitude: maxMagnitude,
     );
   }
 
@@ -281,6 +285,14 @@ final class SupabaseHazardRepository implements HazardRepository {
   static double? _parseFiniteDouble(Object? rawValue) {
     if (rawValue is num && rawValue.isFinite) {
       return rawValue.toDouble();
+    }
+    return null;
+  }
+
+  static double? _parseNonNegativeFiniteDouble(Object? rawValue) {
+    final double? parsed = _parseFiniteDouble(rawValue);
+    if (parsed != null && parsed >= 0.0) {
+      return parsed;
     }
     return null;
   }

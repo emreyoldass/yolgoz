@@ -209,6 +209,24 @@ abstract class AppLocalizations {
   /// **'Onarılmış olabilir'**
   String get hazardStatusPossiblyFixed;
 
+  /// No description provided for @hazardSeverityMild.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hafif'**
+  String get hazardSeverityMild;
+
+  /// No description provided for @hazardSeverityModerate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Orta'**
+  String get hazardSeverityModerate;
+
+  /// No description provided for @hazardSeveritySevere.
+  ///
+  /// In tr, this message translates to:
+  /// **'Derin'**
+  String get hazardSeveritySevere;
+
   /// No description provided for @hazardConfidenceLabel.
   ///
   /// In tr, this message translates to:

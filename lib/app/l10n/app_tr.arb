@@ -26,6 +26,9 @@
     }
   },
   "hazardStatusPossiblyFixed": "Onarılmış olabilir",
+  "hazardSeverityMild": "Hafif",
+  "hazardSeverityModerate": "Orta",
+  "hazardSeveritySevere": "Derin",
   "hazardConfidenceLabel": "Güven: %{percent}",
   "@hazardConfidenceLabel": {
     "placeholders": {
