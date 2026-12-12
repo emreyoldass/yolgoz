@@ -432,4 +432,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsMapAttribution =>
       'Map data: © OpenStreetMap contributors · OpenFreeMap';
+
+  @override
+  String get mapPinReportTitle => 'What\'s at this location?';
+
+  @override
+  String get mapPinReportSubtitle => 'Report a hazard at the pinned location.';
+
+  @override
+  String get mapPinReportCancel => 'Cancel';
 }

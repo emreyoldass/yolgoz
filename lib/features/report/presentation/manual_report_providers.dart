@@ -159,6 +159,51 @@ final class ManualReportController extends Notifier<ManualReportState> {
     }
   }
 
+  /// Enqueues a manual [Report] for [type] at an explicit map [point] without
+  /// requiring a GPS fix.
+  Future<ManualReportOutcome> submitManualReportAt(
+    HazardType type,
+    LatLngPoint point,
+  ) async {
+    if (state.isSubmitting) {
+      return const ManualReportBusy();
+    }
+
+    final DateTime Function() clock = ref.read(manualReportClockProvider);
+    final DateTime now = clock();
+    final DateTime? lastReported = _lastReportedAt[type];
+    if (lastReported != null &&
+        now.difference(lastReported) < throttleDuration) {
+      return ManualReportThrottled(type);
+    }
+
+    state = ManualReportState(isSubmitting: true, submittingType: type);
+    try {
+      final EnqueueReport enqueueReport = ref.read(enqueueReportProvider);
+      final ReportResult<Report> enqueueResult = await enqueueReport(
+        type: type,
+        source: ReportSource.manual,
+        latitude: point.latitude,
+        longitude: point.longitude,
+      );
+      if (!ref.mounted) {
+        return const ManualReportFailed();
+      }
+
+      switch (enqueueResult) {
+        case ReportSuccess<Report>(value: final Report saved):
+          _lastReportedAt[type] = clock();
+          return ManualReportQueued(saved);
+        case ReportError<Report>():
+          return const ManualReportFailed();
+      }
+    } finally {
+      if (ref.mounted) {
+        state = const ManualReportState();
+      }
+    }
+  }
+
   /// Removes a recently queued [report] from the local queue (undo action).
   Future<bool> undoReport(Report report) async {
     final ReportRepository repository = ref.read(reportRepositoryProvider);

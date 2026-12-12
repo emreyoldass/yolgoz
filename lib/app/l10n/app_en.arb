@@ -122,5 +122,8 @@
   "themeModeSystem": "System",
   "themeModeLight": "Light",
   "themeModeDark": "Dark",
-  "settingsMapAttribution": "Map data: © OpenStreetMap contributors · OpenFreeMap"
+  "settingsMapAttribution": "Map data: © OpenStreetMap contributors · OpenFreeMap",
+  "mapPinReportTitle": "What's at this location?",
+  "mapPinReportSubtitle": "Report a hazard at the pinned location.",
+  "mapPinReportCancel": "Cancel"
 }

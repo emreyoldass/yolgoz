@@ -184,5 +184,8 @@
   "themeModeSystem": "Sistem",
   "themeModeLight": "Açık",
   "themeModeDark": "Koyu",
-  "settingsMapAttribution": "Harita verisi: © OpenStreetMap katkıda bulunanları · OpenFreeMap"
+  "settingsMapAttribution": "Harita verisi: © OpenStreetMap katkıda bulunanları · OpenFreeMap",
+  "mapPinReportTitle": "Seçilen noktada ne var?",
+  "mapPinReportSubtitle": "Uzun basarak seçtiğiniz noktaya bildirim ekleyin.",
+  "mapPinReportCancel": "Vazgeç"
 }

@@ -433,4 +433,14 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get settingsMapAttribution =>
       'Harita verisi: © OpenStreetMap katkıda bulunanları · OpenFreeMap';
+
+  @override
+  String get mapPinReportTitle => 'Seçilen noktada ne var?';
+
+  @override
+  String get mapPinReportSubtitle =>
+      'Uzun basarak seçtiğiniz noktaya bildirim ekleyin.';
+
+  @override
+  String get mapPinReportCancel => 'Vazgeç';
 }
