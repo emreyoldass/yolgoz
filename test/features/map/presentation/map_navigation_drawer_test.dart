@@ -204,6 +204,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      // Use a taller test viewport so all drawer items are laid out without
+      // narrowing the horizontal width used by the default Ahem test font.
+      tester.view.physicalSize = const Size(800, 915);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       // Open drawer via standard AppBar hamburger menu button.
       final Finder menuButton = find.byIcon(Icons.menu);
       expect(menuButton, findsOneWidget);
@@ -214,6 +221,7 @@ void main() {
       expect(find.text('Çukur ve Tümsek Haritası'), findsOneWidget);
       expect(find.text('Sürüş'), findsOneWidget);
       expect(find.text('Harita'), findsOneWidget);
+      expect(find.text('Rota Çukur Özeti'), findsOneWidget);
       expect(find.text('Otomatik Algılama'), findsOneWidget);
       expect(find.text('Kapalı · Bu oturumda: 0'), findsOneWidget);
       expect(find.text('Veri'), findsOneWidget);
