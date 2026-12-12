@@ -105,5 +105,14 @@
   "drawerSyncNowAction": "Sync now",
   "drawerSyncingLabel": "Syncing...",
   "drawerSettingsTitle": "Settings & Privacy (KVKK)",
-  "drawerLanguageTitle": "Language (TR / EN)"
+  "drawerLanguageTitle": "Language (TR / EN)",
+  "drawerSectionDriving": "Driving",
+  "drawerSectionData": "Data",
+  "drawerSectionApp": "App",
+  "drawerThemeTitle": "Theme",
+  "settingsThemeTitle": "Theme",
+  "settingsThemeSubtitle": "Choose dark theme for night driving",
+  "themeModeSystem": "System",
+  "themeModeLight": "Light",
+  "themeModeDark": "Dark"
 }

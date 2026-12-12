@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yolgoz/app/l10n/generated/app_localizations.dart';
+import 'package:yolgoz/app/theme/theme_mode_provider.dart';
 import 'package:yolgoz/core/errors/failure.dart';
 import 'package:yolgoz/features/settings/domain/privacy_repository.dart';
 import 'package:yolgoz/features/settings/presentation/settings_providers.dart';
@@ -12,6 +13,9 @@ import 'package:yolgoz/features/settings/presentation/settings_providers.dart';
 class SettingsScreen extends ConsumerStatefulWidget {
   /// Creates a [SettingsScreen].
   const SettingsScreen({super.key});
+
+  /// Widget key for the theme mode [SegmentedButton].
+  static const Key themeSelectorKey = Key('settings_theme_selector');
 
   @override
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
@@ -78,6 +82,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
+    final ThemeMode themeMode = ref.watch(themeModeProvider);
     final bool alertsEnabled = ref.watch(settingsAlertsEnabledProvider);
     final DeleteMyDataState deleteState = ref.watch(
       deleteMyDataControllerProvider,
@@ -85,114 +90,182 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
-      body: ListView(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        children: <Widget>[
-          Card(
-            child: SwitchListTile(
-              secondary: const Icon(Icons.notifications_active_outlined),
-              title: Text(l10n.settingsProximityAlertsTitle),
-              subtitle: Text(l10n.settingsProximityAlertsSubtitle),
-              value: alertsEnabled,
-              onChanged: (bool value) {
-                unawaited(
-                  ref
-                      .read(settingsAlertsEnabledProvider.notifier)
-                      .setEnabled(value),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      Icon(Icons.privacy_tip_outlined, color: colors.primary),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          l10n.settingsKvkkTitle,
-                          style: theme.textTheme.titleMedium,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Icon(
+                          Icons.brightness_6_outlined,
+                          color: colors.primary,
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.settingsKvkkIntro,
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 12),
-                  _PrivacyBullet(
-                    icon: Icons.badge_outlined,
-                    text: l10n.settingsKvkkAnonymousPoint,
-                  ),
-                  const SizedBox(height: 8),
-                  _PrivacyBullet(
-                    icon: Icons.route_outlined,
-                    text: l10n.settingsKvkkNoRoutePoint,
-                  ),
-                  const SizedBox(height: 8),
-                  _PrivacyBullet(
-                    icon: Icons.cloud_done_outlined,
-                    text: l10n.settingsKvkkServerRetentionPoint,
-                  ),
-                  const SizedBox(height: 8),
-                  _PrivacyBullet(
-                    icon: Icons.schedule_outlined,
-                    text: l10n.settingsKvkkLocalQueuePoint,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Text(
-                    l10n.settingsDeleteDataTitle,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.settingsDeleteDataDescription,
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 16),
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: colors.error,
-                      foregroundColor: colors.onError,
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.settingsThemeTitle,
+                            style: theme.textTheme.titleMedium,
+                          ),
+                        ),
+                      ],
                     ),
-                    onPressed: deleteState.isDeleting
-                        ? null
-                        : () => unawaited(_confirmAndDeleteData()),
-                    icon: deleteState.isDeleting
-                        ? SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: colors.onError,
-                            ),
-                          )
-                        : const Icon(Icons.delete_forever_outlined),
-                    label: Text(l10n.settingsDeleteDataButton),
-                  ),
-                ],
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.settingsThemeSubtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SegmentedButton<ThemeMode>(
+                      key: SettingsScreen.themeSelectorKey,
+                      showSelectedIcon: false,
+                      segments: <ButtonSegment<ThemeMode>>[
+                        ButtonSegment<ThemeMode>(
+                          value: ThemeMode.system,
+                          icon: const Icon(Icons.brightness_auto_outlined),
+                          label: Text(l10n.themeModeSystem),
+                        ),
+                        ButtonSegment<ThemeMode>(
+                          value: ThemeMode.light,
+                          icon: const Icon(Icons.light_mode_outlined),
+                          label: Text(l10n.themeModeLight),
+                        ),
+                        ButtonSegment<ThemeMode>(
+                          value: ThemeMode.dark,
+                          icon: const Icon(Icons.dark_mode_outlined),
+                          label: Text(l10n.themeModeDark),
+                        ),
+                      ],
+                      selected: <ThemeMode>{themeMode},
+                      onSelectionChanged: (Set<ThemeMode> selection) {
+                        if (selection.isNotEmpty) {
+                          unawaited(
+                            ref
+                                .read(themeModeProvider.notifier)
+                                .setThemeMode(selection.first),
+                          );
+                        }
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 16),
+            Card(
+              child: SwitchListTile(
+                secondary: const Icon(Icons.notifications_active_outlined),
+                title: Text(l10n.settingsProximityAlertsTitle),
+                subtitle: Text(l10n.settingsProximityAlertsSubtitle),
+                value: alertsEnabled,
+                onChanged: (bool value) {
+                  unawaited(
+                    ref
+                        .read(settingsAlertsEnabledProvider.notifier)
+                        .setEnabled(value),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Icon(Icons.privacy_tip_outlined, color: colors.primary),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.settingsKvkkTitle,
+                            style: theme.textTheme.titleMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.settingsKvkkIntro,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 12),
+                    _PrivacyBullet(
+                      icon: Icons.badge_outlined,
+                      text: l10n.settingsKvkkAnonymousPoint,
+                    ),
+                    const SizedBox(height: 8),
+                    _PrivacyBullet(
+                      icon: Icons.route_outlined,
+                      text: l10n.settingsKvkkNoRoutePoint,
+                    ),
+                    const SizedBox(height: 8),
+                    _PrivacyBullet(
+                      icon: Icons.cloud_done_outlined,
+                      text: l10n.settingsKvkkServerRetentionPoint,
+                    ),
+                    const SizedBox(height: 8),
+                    _PrivacyBullet(
+                      icon: Icons.schedule_outlined,
+                      text: l10n.settingsKvkkLocalQueuePoint,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Text(
+                      l10n.settingsDeleteDataTitle,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.settingsDeleteDataDescription,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: colors.error,
+                        foregroundColor: colors.onError,
+                      ),
+                      onPressed: deleteState.isDeleting
+                          ? null
+                          : () => unawaited(_confirmAndDeleteData()),
+                      icon: deleteState.isDeleting
+                          ? SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: colors.onError,
+                              ),
+                            )
+                          : const Icon(Icons.delete_forever_outlined),
+                      label: Text(l10n.settingsDeleteDataButton),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

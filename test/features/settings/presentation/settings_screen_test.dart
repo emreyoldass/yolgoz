@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yolgoz/app/app.dart';
 import 'package:yolgoz/app/l10n/generated/app_localizations.dart';
+import 'package:yolgoz/app/theme/theme_mode_provider.dart';
 import 'package:yolgoz/core/errors/failure.dart';
 import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
 import 'package:yolgoz/features/map/domain/location_permission_status.dart';
@@ -326,5 +327,82 @@ void main() {
       find.text('Could not delete your data. Please try again.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('displays localized theme selector in Turkish and English', (
+    WidgetTester tester,
+  ) async {
+    final _FakePrivacyRepository fakeRepo = _FakePrivacyRepository(
+      () async => const DeleteDataSuccess(0),
+    );
+
+    await tester.pumpWidget(
+      _buildStandaloneSettingsApp(
+        privacyRepository: fakeRepo,
+        locale: const Locale('tr'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(SettingsScreen.themeSelectorKey), findsOneWidget);
+    expect(find.text('Tema'), findsOneWidget);
+    expect(find.text('Sistem'), findsOneWidget);
+    expect(find.text('Açık'), findsOneWidget);
+    expect(find.text('Koyu'), findsOneWidget);
+
+    await tester.pumpWidget(
+      _buildStandaloneSettingsApp(
+        privacyRepository: fakeRepo,
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Theme'), findsOneWidget);
+    expect(find.text('System'), findsOneWidget);
+    expect(find.text('Light'), findsOneWidget);
+    expect(find.text('Dark'), findsOneWidget);
+  });
+
+  testWidgets('persists selected theme mode in SharedPreferences', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final _FakePrivacyRepository fakeRepo = _FakePrivacyRepository(
+      () async => const DeleteDataSuccess(0),
+    );
+
+    await tester.pumpWidget(
+      _buildStandaloneSettingsApp(privacyRepository: fakeRepo),
+    );
+    await tester.pumpAndSettle();
+
+    SegmentedButton<ThemeMode> selector = tester
+        .widget<SegmentedButton<ThemeMode>>(
+          find.byKey(SettingsScreen.themeSelectorKey),
+        );
+    expect(selector.selected, <ThemeMode>{ThemeMode.system});
+
+    await tester.tap(find.text('Koyu'));
+    await tester.pumpAndSettle();
+
+    selector = tester.widget<SegmentedButton<ThemeMode>>(
+      find.byKey(SettingsScreen.themeSelectorKey),
+    );
+    expect(selector.selected, <ThemeMode>{ThemeMode.dark});
+
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(themeModePreferenceKey), 'dark');
+
+    // Mount a fresh ProviderScope and verify persisted `dark` value loads.
+    await tester.pumpWidget(
+      _buildStandaloneSettingsApp(privacyRepository: fakeRepo),
+    );
+    await tester.pumpAndSettle();
+
+    selector = tester.widget<SegmentedButton<ThemeMode>>(
+      find.byKey(SettingsScreen.themeSelectorKey),
+    );
+    expect(selector.selected, <ThemeMode>{ThemeMode.dark});
   });
 }

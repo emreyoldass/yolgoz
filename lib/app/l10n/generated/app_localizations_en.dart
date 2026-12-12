@@ -379,4 +379,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get drawerLanguageTitle => 'Language (TR / EN)';
+
+  @override
+  String get drawerSectionDriving => 'Driving';
+
+  @override
+  String get drawerSectionData => 'Data';
+
+  @override
+  String get drawerSectionApp => 'App';
+
+  @override
+  String get drawerThemeTitle => 'Theme';
+
+  @override
+  String get settingsThemeTitle => 'Theme';
+
+  @override
+  String get settingsThemeSubtitle => 'Choose dark theme for night driving';
+
+  @override
+  String get themeModeSystem => 'System';
+
+  @override
+  String get themeModeLight => 'Light';
+
+  @override
+  String get themeModeDark => 'Dark';
 }

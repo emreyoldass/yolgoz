@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yolgoz/app/l10n/generated/app_localizations.dart';
 import 'package:yolgoz/app/locale_provider.dart';
 import 'package:yolgoz/app/router/app_router.dart';
+import 'package:yolgoz/app/theme/theme_mode_provider.dart';
 import 'package:yolgoz/core/supabase/backend_status.dart';
 import 'package:yolgoz/core/supabase/supabase_providers.dart';
 import 'package:yolgoz/features/detection/data/detection_providers.dart';
@@ -146,6 +148,10 @@ class _DrawerTestApp extends ConsumerWidget {
 }
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
   testWidgets(
     'opens drawer from AppBar menu icon, displays live detection & queue status, syncs, switches language, and navigates to settings',
     (WidgetTester tester) async {
@@ -205,14 +211,36 @@ void main() {
 
       expect(find.byType(MapNavigationDrawer), findsOneWidget);
       expect(find.text('Çukur ve Tümsek Haritası'), findsOneWidget);
+      expect(find.text('Sürüş'), findsOneWidget);
       expect(find.text('Harita'), findsOneWidget);
       expect(find.text('Otomatik Algılama'), findsOneWidget);
       expect(find.text('Kapalı · Bu oturumda: 0'), findsOneWidget);
+      expect(find.text('Veri'), findsOneWidget);
       expect(find.text('Bildirim Kuyruğu'), findsOneWidget);
       expect(find.text('Bekleyen: 2 · Gönderilen: 5'), findsOneWidget);
       expect(find.text('Şimdi senkronize et'), findsOneWidget);
+      expect(find.text('Uygulama'), findsOneWidget);
       expect(find.text('Ayarlar ve Gizlilik (KVKK)'), findsOneWidget);
+      expect(find.text('Tema'), findsOneWidget);
+      expect(find.text('Sistem'), findsOneWidget);
       expect(find.text('Dil (TR / EN)'), findsOneWidget);
+
+      // Cycle theme mode inside drawer: system -> light -> dark -> system.
+      await tester.tap(find.byKey(MapNavigationDrawer.themeItemKey));
+      await tester.pumpAndSettle();
+      expect(find.text('Açık'), findsOneWidget);
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(themeModePreferenceKey), 'light');
+
+      await tester.tap(find.byKey(MapNavigationDrawer.themeItemKey));
+      await tester.pumpAndSettle();
+      expect(find.text('Koyu'), findsOneWidget);
+      expect(prefs.getString(themeModePreferenceKey), 'dark');
+
+      await tester.tap(find.byKey(MapNavigationDrawer.themeItemKey));
+      await tester.pumpAndSettle();
+      expect(find.text('Sistem'), findsOneWidget);
+      expect(prefs.getString(themeModePreferenceKey), 'system');
 
       // Tap "Sync now" triggers ReportSyncService.syncNow().
       await tester.tap(find.byKey(MapNavigationDrawer.syncNowButtonKey));
@@ -250,6 +278,11 @@ void main() {
       await tester.tap(find.byKey(MapNavigationDrawer.languageItemKey));
       await tester.pumpAndSettle();
       expect(find.text('Pothole & Speed Bump Map'), findsOneWidget);
+      expect(find.text('Driving'), findsOneWidget);
+      expect(find.text('Data'), findsOneWidget);
+      expect(find.text('App'), findsOneWidget);
+      expect(find.text('Theme'), findsOneWidget);
+      expect(find.text('System'), findsOneWidget);
       expect(find.text('Active · This session: 1'), findsOneWidget);
       expect(find.text('Pending: 2 · Uploaded: 5'), findsOneWidget);
       expect(find.text('Sync now'), findsOneWidget);
