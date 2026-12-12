@@ -1,5 +1,5 @@
 # T-012 Auto-detection toggle UI, permission rationale, and field-test recorder
-- Status: Needs review
+- Status: Done
 - Milestone: M2
 - Suggested worker: fast/cheap worker (UI)
 - Branch: task/T-012-detection-ui
@@ -50,3 +50,5 @@ Verification:
 - `flutter test`: 149/149 passed (138 existing + 11 new).
 
 ## Chief review
+- Decision: **Done** (approved for merge).
+- Checked scope (allowed files only, no new dependencies), off-by-default toggle chip with localized rationale sheet before permission/start, graceful denied-permission fallback, `kDebugMode`-gated anonymized JSONL field-test recorder (no coordinates), TR/EN l10n up to date, `dart format` (0 changed), `flutter analyze` (0 issues), and `flutter test` (149/149 passed).
