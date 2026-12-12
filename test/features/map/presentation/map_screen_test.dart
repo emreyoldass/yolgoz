@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yolgoz/app/l10n/generated/app_localizations.dart';
+import 'package:yolgoz/app/theme/app_theme.dart';
+import 'package:yolgoz/app/theme/theme_mode_provider.dart';
 import 'package:yolgoz/core/errors/failure.dart';
 import 'package:yolgoz/features/hazards/domain/hazard.dart';
 import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
@@ -109,26 +111,64 @@ class _FakeMapWidgetState extends State<_FakeMapWidget> {
   }
 }
 
+class _InMemoryThemeModeStore implements ThemeModeStore {
+  _InMemoryThemeModeStore([this.storedMode]);
+
+  ThemeMode? storedMode;
+
+  @override
+  Future<ThemeMode?> read() async => storedMode;
+
+  @override
+  Future<void> write(ThemeMode mode) async {
+    storedMode = mode;
+  }
+}
+
+class _ThemedMapApp extends ConsumerWidget {
+  const _ThemedMapApp({required this.locale});
+
+  final Locale locale;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ThemeMode themeMode = ref.watch(themeModeProvider);
+    return MaterialApp(
+      locale: locale,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: themeMode,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const MapScreen(),
+    );
+  }
+}
+
 Widget _buildTestHarness({
   required _FakeLocationRepository repository,
   required List<MapViewConfig> recordedConfigs,
   required void Function(_FakeMapViewportController controller) onAttach,
   Locale locale = const Locale('tr'),
+  ThemeMode? initialThemeMode,
+  ProviderContainer? container,
 }) {
+  final Widget app = _ThemedMapApp(locale: locale);
+  if (container != null) {
+    return UncontrolledProviderScope(container: container, child: app);
+  }
   return ProviderScope(
     overrides: [
       locationRepositoryProvider.overrideWithValue(repository),
+      themeModeStoreProvider.overrideWithValue(
+        _InMemoryThemeModeStore(initialThemeMode),
+      ),
       mapViewBuilderProvider.overrideWithValue((MapViewConfig config) {
         recordedConfigs.add(config);
         return _FakeMapWidget(config: config, onAttach: onAttach);
       }),
     ],
-    child: MaterialApp(
-      locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: const MapScreen(),
-    ),
+    child: app,
   );
 }
 
@@ -388,6 +428,99 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('fake_map_view')), findsOneWidget);
+    },
+  );
+
+  testWidgets('passes openFreeMapStyleUrl when theme brightness is light', (
+    WidgetTester tester,
+  ) async {
+    final _FakeLocationRepository repository = _FakeLocationRepository(
+      initialPermission: LocationPermissionStatus.granted,
+    );
+    final List<MapViewConfig> configs = <MapViewConfig>[];
+
+    await tester.pumpWidget(
+      _buildTestHarness(
+        repository: repository,
+        recordedConfigs: configs,
+        onAttach: (_) {},
+        initialThemeMode: ThemeMode.light,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(configs, isNotEmpty);
+    expect(configs.last.styleUrl, MapConstants.openFreeMapStyleUrl);
+  });
+
+  testWidgets('passes darkMapStyleUrl when theme brightness is dark', (
+    WidgetTester tester,
+  ) async {
+    final _FakeLocationRepository repository = _FakeLocationRepository(
+      initialPermission: LocationPermissionStatus.granted,
+    );
+    final List<MapViewConfig> configs = <MapViewConfig>[];
+
+    await tester.pumpWidget(
+      _buildTestHarness(
+        repository: repository,
+        recordedConfigs: configs,
+        onAttach: (_) {},
+        initialThemeMode: ThemeMode.dark,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(configs, isNotEmpty);
+    expect(configs.last.styleUrl, MapConstants.darkMapStyleUrl);
+  });
+
+  testWidgets(
+    'updates MapViewConfig.styleUrl dynamically when themeModeProvider toggles',
+    (WidgetTester tester) async {
+      final _FakeLocationRepository repository = _FakeLocationRepository(
+        initialPermission: LocationPermissionStatus.granted,
+      );
+      final List<MapViewConfig> configs = <MapViewConfig>[];
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          locationRepositoryProvider.overrideWithValue(repository),
+          themeModeStoreProvider.overrideWithValue(
+            _InMemoryThemeModeStore(ThemeMode.light),
+          ),
+          mapViewBuilderProvider.overrideWithValue((MapViewConfig config) {
+            configs.add(config);
+            return _FakeMapWidget(config: config, onAttach: (_) {});
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        _buildTestHarness(
+          repository: repository,
+          recordedConfigs: configs,
+          onAttach: (_) {},
+          container: container,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(configs.last.styleUrl, MapConstants.openFreeMapStyleUrl);
+
+      await container
+          .read(themeModeProvider.notifier)
+          .setThemeMode(ThemeMode.dark);
+      await tester.pumpAndSettle();
+
+      expect(configs.last.styleUrl, MapConstants.darkMapStyleUrl);
+
+      await container
+          .read(themeModeProvider.notifier)
+          .setThemeMode(ThemeMode.light);
+      await tester.pumpAndSettle();
+
+      expect(configs.last.styleUrl, MapConstants.openFreeMapStyleUrl);
     },
   );
 }
