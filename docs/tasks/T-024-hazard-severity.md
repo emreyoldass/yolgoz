@@ -1,5 +1,5 @@
 # T-024 Hazard severity level (mild / moderate / severe)
-- Status: Needs review
+- Status: Done
 - Milestone: M6
 - Suggested worker: fast/cheap worker (domain + UI)
 - Branch: task/T-024-hazard-severity
@@ -59,3 +59,5 @@ Classify and display road hazard severity (**Hafif / Orta / Derin**; EN: **Mild 
 - **Known limits**: Backend `nearby_hazards` RPC does not yet return `max_magnitude`; until added in a future SQL migration, severity falls back cleanly to `confidence`.
 
 ## Chief review
+- Decision: **Done** (approved for merge).
+- Checked scope (allowed files only), pure-Dart `HazardSeverity` (`mild`/`moderate`/`severe`) with deterministic `fromMetrics` thresholds and safe fallback, defensive `max_magnitude` parsing in `SupabaseHazardRepository`, color-coded TR/EN severity chip (`Hafif`/`Orta`/`Derin`) in `HazardDetailSheet`, `flutter gen-l10n` (0 diff), `dart format` (0 changed), `flutter analyze` (0 issues), and passing hazards tests.
