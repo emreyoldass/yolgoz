@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:yolgoz/features/hazards/domain/geo_bounds.dart';
 import 'package:yolgoz/features/hazards/domain/hazard.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_cluster.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_status.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_type.dart';
 import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
@@ -49,6 +50,33 @@ SymbolOptions symbolOptionsForHazard(Hazard hazard) {
   );
 }
 
+/// Builds MapLibre [SymbolOptions] for rendering a [HazardCluster] on the map.
+///
+/// Single-hazard clusters delegate directly to [symbolOptionsForHazard].
+/// Multi-hazard clusters render the dominant road-sign icon with a count badge.
+SymbolOptions symbolOptionsForCluster(HazardCluster cluster) {
+  if (cluster.isSingle) {
+    return symbolOptionsForHazard(cluster.hazards.first);
+  }
+  return SymbolOptions(
+    geometry: LatLng(cluster.center.latitude, cluster.center.longitude),
+    iconImage: switch (cluster.dominantType) {
+      HazardType.pothole => HazardMarkerAssets.potholeIcon,
+      HazardType.bump => HazardMarkerAssets.bumpIcon,
+    },
+    iconOpacity: cluster.hasActive ? 1.0 : 0.65,
+    iconSize: 1.15,
+    iconAnchor: 'center',
+    textField: '${cluster.count}',
+    textSize: 13.0,
+    textColor: '#FFFFFF',
+    textHaloColor: '#B71C1C',
+    textHaloWidth: 2.0,
+    textOffset: const Offset(0, -1.6),
+    zIndex: 3,
+  );
+}
+
 /// Snapshot of the map viewport reported when the camera becomes idle.
 final class MapViewportSnapshot {
   /// Creates a [MapViewportSnapshot].
@@ -80,7 +108,13 @@ abstract interface class MapViewportController {
 /// Production [MapViewportController] backed by [MapLibreMapController].
 final class MapLibreViewportController implements MapViewportController {
   /// Wraps a [MapLibreMapController].
-  MapLibreViewportController(this._controller, {this.onHazardTapped});
+  MapLibreViewportController(
+    this._controller, {
+    this.onHazardTapped,
+    double initialZoom = HazardClusterer.unclusteredMinZoom,
+  }) : _currentZoom = initialZoom.isFinite
+           ? initialZoom
+           : HazardClusterer.unclusteredMinZoom;
 
   final MapLibreMapController _controller;
 
@@ -88,8 +122,10 @@ final class MapLibreViewportController implements MapViewportController {
   void Function(Hazard hazard)? onHazardTapped;
 
   final Map<String, Hazard> _symbolToHazard = <String, Hazard>{};
+  final Map<String, HazardCluster> _symbolToCluster = <String, HazardCluster>{};
   List<Hazard> _latestHazards = const <Hazard>[];
-  List<Hazard> _renderedHazards = const <Hazard>[];
+  List<HazardCluster> _renderedClusters = const <HazardCluster>[];
+  double _currentZoom;
 
   bool _styleLoaded = false;
   bool _isSyncingSymbols = false;
@@ -101,6 +137,9 @@ final class MapLibreViewportController implements MapViewportController {
   Future<void> animateTo(LatLngPoint target, {required double zoom}) async {
     if (_isDisposed || _controller.isDisposed) {
       return;
+    }
+    if (zoom.isFinite) {
+      _currentZoom = zoom;
     }
     await _controller.animateCamera(
       CameraUpdate.newLatLngZoom(
@@ -135,7 +174,7 @@ final class MapLibreViewportController implements MapViewportController {
       return;
     }
     _styleLoaded = true;
-    _renderedHazards = const <Hazard>[];
+    _renderedClusters = const <HazardCluster>[];
 
     if (!_tapListenerRegistered) {
       _controller.onSymbolTapped.add(_handleSymbolTap);
@@ -145,6 +184,8 @@ final class MapLibreViewportController implements MapViewportController {
     try {
       await _controller.setSymbolIconAllowOverlap(true);
       await _controller.setSymbolIconIgnorePlacement(true);
+      await _controller.setSymbolTextAllowOverlap(true);
+      await _controller.setSymbolTextIgnorePlacement(true);
     } on PlatformException {
       // Style may reload concurrently; next style load re-applies settings.
     }
@@ -168,6 +209,12 @@ final class MapLibreViewportController implements MapViewportController {
     }
     if (!_isFiniteCameraPosition(position) || position == null) {
       return null;
+    }
+
+    final double previousZoom = _currentZoom;
+    _currentZoom = position.zoom;
+    if (_latestHazards.isNotEmpty && previousZoom != _currentZoom) {
+      unawaited(_syncSymbols());
     }
 
     GeoBounds? bounds;
@@ -210,12 +257,19 @@ final class MapLibreViewportController implements MapViewportController {
     }
     _tapListenerRegistered = false;
     _symbolToHazard.clear();
+    _symbolToCluster.clear();
   }
 
   void _handleSymbolTap(Symbol symbol) {
     final Hazard? hazard = _symbolToHazard[symbol.id];
     if (hazard != null) {
       onHazardTapped?.call(hazard);
+      return;
+    }
+    final HazardCluster? cluster = _symbolToCluster[symbol.id];
+    if (cluster != null && !cluster.isSingle) {
+      final double targetZoom = (_currentZoom + 2.0).clamp(14.0, 17.0);
+      unawaited(animateTo(cluster.center, zoom: targetZoom));
     }
   }
 
@@ -244,7 +298,11 @@ final class MapLibreViewportController implements MapViewportController {
       do {
         _syncDirty = false;
         final List<Hazard> target = _latestHazards;
-        if (listEquals(_renderedHazards, target)) {
+        final List<HazardCluster> clusters = HazardClusterer.cluster(
+          target,
+          zoom: _currentZoom,
+        );
+        if (listEquals(_renderedClusters, clusters)) {
           continue;
         }
         if (_isDisposed || _controller.isDisposed) {
@@ -253,9 +311,10 @@ final class MapLibreViewportController implements MapViewportController {
 
         await _controller.clearSymbols();
         _symbolToHazard.clear();
+        _symbolToCluster.clear();
 
-        if (target.isEmpty) {
-          _renderedHazards = const <Hazard>[];
+        if (clusters.isEmpty) {
+          _renderedClusters = const <HazardCluster>[];
           continue;
         }
         if (_isDisposed || _controller.isDisposed) {
@@ -263,21 +322,29 @@ final class MapLibreViewportController implements MapViewportController {
         }
 
         final List<SymbolOptions> options = <SymbolOptions>[
-          for (final Hazard hazard in target) symbolOptionsForHazard(hazard),
+          for (final HazardCluster cluster in clusters)
+            symbolOptionsForCluster(cluster),
         ];
         final List<Map<String, dynamic>> data = <Map<String, dynamic>>[
-          for (final Hazard hazard in target)
-            <String, dynamic>{'hazardId': hazard.id},
+          for (final HazardCluster cluster in clusters)
+            cluster.isSingle
+                ? <String, dynamic>{'hazardId': cluster.hazards.first.id}
+                : <String, dynamic>{'clusterCount': cluster.count},
         ];
 
         final List<Symbol> created = await _controller.addSymbols(
           options,
           data,
         );
-        for (int i = 0; i < created.length && i < target.length; i++) {
-          _symbolToHazard[created[i].id] = target[i];
+        for (int i = 0; i < created.length && i < clusters.length; i++) {
+          final HazardCluster cluster = clusters[i];
+          if (cluster.isSingle) {
+            _symbolToHazard[created[i].id] = cluster.hazards.first;
+          } else {
+            _symbolToCluster[created[i].id] = cluster;
+          }
         }
-        _renderedHazards = target;
+        _renderedClusters = clusters;
       } while (_syncDirty && !_isDisposed && !_controller.isDisposed);
     } on PlatformException {
       // Style reloads or map teardown can interrupt platform calls safely.
@@ -400,6 +467,7 @@ class _MapLibreMapHostState extends State<_MapLibreMapHost> {
         final MapLibreViewportController viewport = MapLibreViewportController(
           controller,
           onHazardTapped: widget.config.onHazardTapped,
+          initialZoom: widget.config.initialZoom,
         );
         _viewportController = viewport;
         widget.config.onMapCreated(viewport);
