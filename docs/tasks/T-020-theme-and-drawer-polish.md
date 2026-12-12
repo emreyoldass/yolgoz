@@ -1,5 +1,5 @@
 # T-020 Driving dark/light theme, theme selector, and drawer polish
-- Status: Needs review
+- Status: Done
 - Milestone: M4
 - Suggested worker: fast/cheap worker (UI)
 - Branch: task/T-020-theme-and-drawer-polish
@@ -62,3 +62,5 @@ Upgrade `AppTheme` with a night-driving-friendly dark palette and crisp light pa
 - **Known limits**: None.
 
 ## Chief review
+- Decision: **Done** (approved for merge).
+- Checked scope (allowed files only), night-driving dark/light `AppTheme` (`#121417`/`#1C2026`, traffic red/amber accents), `themeModeProvider` persisted in `shared_preferences` wired into `YolGozApp`, localized `SegmentedButton<ThemeMode>` in `SettingsScreen`, branded gradient header + grouped sections (*Sürüş / Veri / Uygulama*) + theme switcher in `MapNavigationDrawer`, `flutter gen-l10n` (0 diff), `dart format` (0 changed), `flutter analyze` (0 issues), and `flutter test` (212/212 passed).
