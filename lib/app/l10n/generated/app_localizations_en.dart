@@ -327,4 +327,56 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsDeleteDataError =>
       'Could not delete your data. Please try again.';
+
+  @override
+  String get autoDetectedPotholeBanner => 'Auto-detected: Pothole added';
+
+  @override
+  String get autoDetectedBumpBanner => 'Auto-detected: Speed bump added';
+
+  @override
+  String get drawerSubtitle => 'Pothole & Speed Bump Map';
+
+  @override
+  String get drawerMapTitle => 'Map';
+
+  @override
+  String get drawerAutoDetectionTitle => 'Auto-Detection';
+
+  @override
+  String get drawerDetectionStatusOff => 'Off';
+
+  @override
+  String get drawerDetectionStatusActive => 'Active';
+
+  @override
+  String get drawerDetectionStatusPaused => 'Paused';
+
+  @override
+  String get drawerDetectionStatusUnsupported => 'Unsupported';
+
+  @override
+  String drawerDetectionSummary(String status, int count) {
+    return '$status · This session: $count';
+  }
+
+  @override
+  String get drawerReportQueueTitle => 'Report Queue';
+
+  @override
+  String drawerReportQueueSummary(int pending, int uploaded) {
+    return 'Pending: $pending · Uploaded: $uploaded';
+  }
+
+  @override
+  String get drawerSyncNowAction => 'Sync now';
+
+  @override
+  String get drawerSyncingLabel => 'Syncing...';
+
+  @override
+  String get drawerSettingsTitle => 'Settings & Privacy (KVKK)';
+
+  @override
+  String get drawerLanguageTitle => 'Language (TR / EN)';
 }

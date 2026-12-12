@@ -89,5 +89,21 @@
   "settingsDeleteDataSuccess": "Your data has been deleted.",
   "settingsDeleteDataOfflineError": "Backend unavailable. Local queue cleared; please try again when online to delete server records.",
   "settingsDeleteDataAuthError": "Could not authenticate to delete data. Please try again.",
-  "settingsDeleteDataError": "Could not delete your data. Please try again."
+  "settingsDeleteDataError": "Could not delete your data. Please try again.",
+  "autoDetectedPotholeBanner": "Auto-detected: Pothole added",
+  "autoDetectedBumpBanner": "Auto-detected: Speed bump added",
+  "drawerSubtitle": "Pothole & Speed Bump Map",
+  "drawerMapTitle": "Map",
+  "drawerAutoDetectionTitle": "Auto-Detection",
+  "drawerDetectionStatusOff": "Off",
+  "drawerDetectionStatusActive": "Active",
+  "drawerDetectionStatusPaused": "Paused",
+  "drawerDetectionStatusUnsupported": "Unsupported",
+  "drawerDetectionSummary": "{status} · This session: {count}",
+  "drawerReportQueueTitle": "Report Queue",
+  "drawerReportQueueSummary": "Pending: {pending} · Uploaded: {uploaded}",
+  "drawerSyncNowAction": "Sync now",
+  "drawerSyncingLabel": "Syncing...",
+  "drawerSettingsTitle": "Settings & Privacy (KVKK)",
+  "drawerLanguageTitle": "Language (TR / EN)"
 }

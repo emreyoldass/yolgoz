@@ -10,6 +10,112 @@ import 'package:yolgoz/features/detection/presentation/detection_ui_providers.da
 import 'package:yolgoz/features/map/domain/location_permission_status.dart';
 import 'package:yolgoz/features/map/presentation/map_providers.dart';
 
+/// Handles toggling automatic detection with the pre-permission rationale sheet
+/// and non-blocking snackbar feedback.
+Future<void> toggleDetectionWithRationale(
+  BuildContext context,
+  WidgetRef ref,
+) async {
+  final DetectionUiState state = ref.read(detectionUiControllerProvider);
+  if (state.isBusy || state.isUnsupported) {
+    return;
+  }
+
+  final DetectionUiController controller = ref.read(
+    detectionUiControllerProvider.notifier,
+  );
+
+  if (state.isActive) {
+    final DetectionToggleOutcome outcome = await controller.disableDetection();
+    if (!context.mounted) {
+      return;
+    }
+    _showDetectionOutcomeFeedback(context, ref, outcome);
+    return;
+  }
+
+  final bool accepted = await showDetectionRationaleSheet(context);
+  if (!context.mounted || !accepted) {
+    return;
+  }
+
+  final AppLocalizations l10n = AppLocalizations.of(context);
+  final DetectionNotificationConfig notification = DetectionNotificationConfig(
+    title: l10n.detectionNotificationTitle,
+    text: l10n.detectionNotificationText,
+    channelName: l10n.detectionNotificationChannelName,
+  );
+
+  final DetectionToggleOutcome outcome = await controller.enableDetection(
+    notification,
+  );
+  if (!context.mounted) {
+    return;
+  }
+  _showDetectionOutcomeFeedback(context, ref, outcome);
+}
+
+void _showDetectionOutcomeFeedback(
+  BuildContext context,
+  WidgetRef ref,
+  DetectionToggleOutcome outcome,
+) {
+  final AppLocalizations l10n = AppLocalizations.of(context);
+  final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+
+  switch (outcome) {
+    case DetectionToggleLocationDenied(
+      permissionStatus: final LocationPermissionStatus permissionStatus,
+    ):
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            margin: const EdgeInsets.fromLTRB(12, 0, 12, 88),
+            content: Text(l10n.detectionPermissionDeniedMessage),
+            action: permissionStatus == LocationPermissionStatus.deniedForever
+                ? SnackBarAction(
+                    label: l10n.locationOpenSettingsAction,
+                    onPressed: () {
+                      unawaited(
+                        ref
+                            .read(mapControllerProvider.notifier)
+                            .openAppSettings(),
+                      );
+                    },
+                  )
+                : null,
+          ),
+        );
+    case DetectionToggleNotificationDenied():
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            margin: const EdgeInsets.fromLTRB(12, 0, 12, 88),
+            content: Text(l10n.detectionNotificationDeniedMessage),
+          ),
+        );
+    case DetectionToggleFailed():
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            margin: const EdgeInsets.fromLTRB(12, 0, 12, 88),
+            content: Text(l10n.detectionStartFailedMessage),
+          ),
+        );
+    case DetectionToggleStarted() ||
+        DetectionToggleStopped() ||
+        DetectionToggleUnsupported() ||
+        DetectionToggleBusy():
+      break;
+  }
+}
+
 /// Compact, high-contrast map overlay chip controlling automatic detection.
 ///
 /// Always starts off by default. Tapping while off presents
@@ -20,112 +126,6 @@ class DetectionToggleChip extends ConsumerWidget {
 
   /// Default widget key for locating this toggle chip in tests.
   static const Key chipKey = Key('detection_toggle_chip');
-
-  Future<void> _handleTap(
-    BuildContext context,
-    WidgetRef ref,
-    DetectionUiState state,
-  ) async {
-    if (state.isBusy || state.isUnsupported) {
-      return;
-    }
-
-    final DetectionUiController controller = ref.read(
-      detectionUiControllerProvider.notifier,
-    );
-
-    if (state.isActive) {
-      final DetectionToggleOutcome outcome = await controller
-          .disableDetection();
-      if (!context.mounted) {
-        return;
-      }
-      _showOutcomeFeedback(context, ref, outcome);
-      return;
-    }
-
-    final bool accepted = await showDetectionRationaleSheet(context);
-    if (!context.mounted || !accepted) {
-      return;
-    }
-
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final DetectionNotificationConfig notification =
-        DetectionNotificationConfig(
-          title: l10n.detectionNotificationTitle,
-          text: l10n.detectionNotificationText,
-          channelName: l10n.detectionNotificationChannelName,
-        );
-
-    final DetectionToggleOutcome outcome = await controller.enableDetection(
-      notification,
-    );
-    if (!context.mounted) {
-      return;
-    }
-    _showOutcomeFeedback(context, ref, outcome);
-  }
-
-  void _showOutcomeFeedback(
-    BuildContext context,
-    WidgetRef ref,
-    DetectionToggleOutcome outcome,
-  ) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-
-    switch (outcome) {
-      case DetectionToggleLocationDenied(
-        permissionStatus: final LocationPermissionStatus permissionStatus,
-      ):
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              behavior: SnackBarBehavior.floating,
-              margin: const EdgeInsets.fromLTRB(12, 0, 12, 88),
-              content: Text(l10n.detectionPermissionDeniedMessage),
-              action: permissionStatus == LocationPermissionStatus.deniedForever
-                  ? SnackBarAction(
-                      label: l10n.locationOpenSettingsAction,
-                      onPressed: () {
-                        unawaited(
-                          ref
-                              .read(mapControllerProvider.notifier)
-                              .openAppSettings(),
-                        );
-                      },
-                    )
-                  : null,
-            ),
-          );
-      case DetectionToggleNotificationDenied():
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              behavior: SnackBarBehavior.floating,
-              margin: const EdgeInsets.fromLTRB(12, 0, 12, 88),
-              content: Text(l10n.detectionNotificationDeniedMessage),
-            ),
-          );
-      case DetectionToggleFailed():
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              behavior: SnackBarBehavior.floating,
-              margin: const EdgeInsets.fromLTRB(12, 0, 12, 88),
-              content: Text(l10n.detectionStartFailedMessage),
-            ),
-          );
-      case DetectionToggleStarted() ||
-          DetectionToggleStopped() ||
-          DetectionToggleUnsupported() ||
-          DetectionToggleBusy():
-        break;
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -182,7 +182,7 @@ class DetectionToggleChip extends ConsumerWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(20),
             onTap: isInteractive
-                ? () => unawaited(_handleTap(context, ref, state))
+                ? () => unawaited(toggleDetectionWithRationale(context, ref))
                 : null,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

@@ -7,6 +7,7 @@ import 'package:yolgoz/app/l10n/generated/app_localizations.dart';
 import 'package:yolgoz/features/detection/data/detection_providers.dart';
 import 'package:yolgoz/features/detection/data/detection_service_runner.dart';
 import 'package:yolgoz/features/detection/data/foreground_detection_repository.dart';
+import 'package:yolgoz/features/detection/domain/detected_hazard_event.dart';
 import 'package:yolgoz/features/detection/domain/detection_repository.dart';
 import 'package:yolgoz/features/detection/domain/detection_status.dart';
 import 'package:yolgoz/features/detection/presentation/detection_rationale_sheet.dart';
@@ -24,6 +25,8 @@ class _FakeDetectionRepository implements DetectionRepository {
 
   final StreamController<DetectionStatus> _controller =
       StreamController<DetectionStatus>.broadcast();
+  final StreamController<DetectedHazardEvent> _eventsController =
+      StreamController<DetectedHazardEvent>.broadcast();
 
   DetectionStatus _status;
   int startCalls = 0;
@@ -34,6 +37,10 @@ class _FakeDetectionRepository implements DetectionRepository {
 
   @override
   Stream<DetectionStatus> get statusStream => _controller.stream;
+
+  @override
+  Stream<DetectedHazardEvent> get detectedEventsStream =>
+      _eventsController.stream;
 
   void emitStatus(DetectionStatus next) {
     _status = next;
@@ -53,6 +60,7 @@ class _FakeDetectionRepository implements DetectionRepository {
   }
 
   Future<void> dispose() async {
+    await _eventsController.close();
     await _controller.close();
   }
 }

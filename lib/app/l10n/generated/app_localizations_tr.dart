@@ -327,4 +327,56 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get settingsDeleteDataError =>
       'Verileriniz silinirken bir hata oluştu. Lütfen tekrar deneyin.';
+
+  @override
+  String get autoDetectedPotholeBanner => 'Otomatik algılandı: Çukur eklendi';
+
+  @override
+  String get autoDetectedBumpBanner => 'Otomatik algılandı: Tümsek eklendi';
+
+  @override
+  String get drawerSubtitle => 'Çukur ve Tümsek Haritası';
+
+  @override
+  String get drawerMapTitle => 'Harita';
+
+  @override
+  String get drawerAutoDetectionTitle => 'Otomatik Algılama';
+
+  @override
+  String get drawerDetectionStatusOff => 'Kapalı';
+
+  @override
+  String get drawerDetectionStatusActive => 'Aktif';
+
+  @override
+  String get drawerDetectionStatusPaused => 'Beklemede';
+
+  @override
+  String get drawerDetectionStatusUnsupported => 'Desteklenmiyor';
+
+  @override
+  String drawerDetectionSummary(String status, int count) {
+    return '$status · Bu oturumda: $count';
+  }
+
+  @override
+  String get drawerReportQueueTitle => 'Bildirim Kuyruğu';
+
+  @override
+  String drawerReportQueueSummary(int pending, int uploaded) {
+    return 'Bekleyen: $pending · Gönderilen: $uploaded';
+  }
+
+  @override
+  String get drawerSyncNowAction => 'Şimdi senkronize et';
+
+  @override
+  String get drawerSyncingLabel => 'Senkronize ediliyor...';
+
+  @override
+  String get drawerSettingsTitle => 'Ayarlar ve Gizlilik (KVKK)';
+
+  @override
+  String get drawerLanguageTitle => 'Dil (TR / EN)';
 }

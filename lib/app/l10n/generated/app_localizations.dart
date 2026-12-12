@@ -634,6 +634,102 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Verileriniz silinirken bir hata oluştu. Lütfen tekrar deneyin.'**
   String get settingsDeleteDataError;
+
+  /// No description provided for @autoDetectedPotholeBanner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik algılandı: Çukur eklendi'**
+  String get autoDetectedPotholeBanner;
+
+  /// No description provided for @autoDetectedBumpBanner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik algılandı: Tümsek eklendi'**
+  String get autoDetectedBumpBanner;
+
+  /// No description provided for @drawerSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çukur ve Tümsek Haritası'**
+  String get drawerSubtitle;
+
+  /// No description provided for @drawerMapTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Harita'**
+  String get drawerMapTitle;
+
+  /// No description provided for @drawerAutoDetectionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik Algılama'**
+  String get drawerAutoDetectionTitle;
+
+  /// No description provided for @drawerDetectionStatusOff.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı'**
+  String get drawerDetectionStatusOff;
+
+  /// No description provided for @drawerDetectionStatusActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif'**
+  String get drawerDetectionStatusActive;
+
+  /// No description provided for @drawerDetectionStatusPaused.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beklemede'**
+  String get drawerDetectionStatusPaused;
+
+  /// No description provided for @drawerDetectionStatusUnsupported.
+  ///
+  /// In tr, this message translates to:
+  /// **'Desteklenmiyor'**
+  String get drawerDetectionStatusUnsupported;
+
+  /// No description provided for @drawerDetectionSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'{status} · Bu oturumda: {count}'**
+  String drawerDetectionSummary(String status, int count);
+
+  /// No description provided for @drawerReportQueueTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim Kuyruğu'**
+  String get drawerReportQueueTitle;
+
+  /// No description provided for @drawerReportQueueSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyen: {pending} · Gönderilen: {uploaded}'**
+  String drawerReportQueueSummary(int pending, int uploaded);
+
+  /// No description provided for @drawerSyncNowAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi senkronize et'**
+  String get drawerSyncNowAction;
+
+  /// No description provided for @drawerSyncingLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Senkronize ediliyor...'**
+  String get drawerSyncingLabel;
+
+  /// No description provided for @drawerSettingsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar ve Gizlilik (KVKK)'**
+  String get drawerSettingsTitle;
+
+  /// No description provided for @drawerLanguageTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dil (TR / EN)'**
+  String get drawerLanguageTitle;
 }
 
 class _AppLocalizationsDelegate
