@@ -243,4 +243,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String fieldTestSavedMessage(int count) {
     return 'Field test saved ($count samples)';
   }
+
+  @override
+  String proximityAlertPotholeAhead(int distance) {
+    return 'Pothole ahead — $distance m';
+  }
+
+  @override
+  String proximityAlertBumpAhead(int distance) {
+    return 'Speed bump ahead — $distance m';
+  }
 }

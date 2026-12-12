@@ -94,5 +94,21 @@
         "type": "int"
       }
     }
+  },
+  "proximityAlertPotholeAhead": "İleride Çukur — {distance} m",
+  "@proximityAlertPotholeAhead": {
+    "placeholders": {
+      "distance": {
+        "type": "int"
+      }
+    }
+  },
+  "proximityAlertBumpAhead": "İleride Tümsek — {distance} m",
+  "@proximityAlertBumpAhead": {
+    "placeholders": {
+      "distance": {
+        "type": "int"
+      }
+    }
   }
 }
