@@ -448,4 +448,115 @@ void main() {
     // Cache was NOT invalidated and no extra refresh occurred.
     expect(repo.calls, hasLength(1));
   });
+
+  test('recordLocalHazard adds optimistic marker, clears cache, and schedules viewport refresh', () async {
+    final DateTime now = DateTime.utc(2026, 12, 12, 12, 0, 0);
+    final _RecordingHazardRepository repo = _RecordingHazardRepository()
+      ..nextResult = const HazardsSuccess(<Hazard>[pothole]);
+
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        backendStatusProvider.overrideWithValue(BackendStatus.available),
+        hazardRepositoryProvider.overrideWithValue(repo),
+        hazardsClockProvider.overrideWithValue(() => now),
+        hazardsDebounceDurationProvider.overrideWithValue(
+          const Duration(milliseconds: 15),
+        ),
+        hazardsLocalRefreshDelayProvider.overrideWithValue(
+          const Duration(milliseconds: 30),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final HazardsController controller = container.read(
+      hazardsControllerProvider.notifier,
+    );
+
+    // Populate cache with initial fetch.
+    controller.onViewportIdle(
+      center: istanbul,
+      zoom: 15.0,
+      bounds: istanbulBounds,
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    expect(repo.calls, hasLength(1));
+
+    // Record optimistic local unconfirmed hazard.
+    const Hazard localBump = Hazard(
+      id: 'local_r1',
+      type: HazardType.bump,
+      position: LatLngPoint(latitude: 41.0090, longitude: 28.9790),
+      confidence: 0.2,
+      status: HazardStatus.unconfirmed,
+      uniqueDevices: 1,
+    );
+    const Hazard serverBump = Hazard(
+      id: 'server-bump-1',
+      type: HazardType.bump,
+      position: LatLngPoint(latitude: 41.0090, longitude: 28.9790),
+      confidence: 0.2,
+      status: HazardStatus.unconfirmed,
+      uniqueDevices: 1,
+    );
+    repo.nextResult = const HazardsSuccess(<Hazard>[pothole, serverBump]);
+
+    controller.recordLocalHazard(localBump);
+
+    // Optimistic marker appears synchronously before server refresh.
+    expect(
+      container.read(hazardsControllerProvider).hazards,
+      containsAll(<Hazard>[pothole, localBump]),
+    );
+
+    // After local refresh delay, cache was cleared so backend is queried and
+    // replaces optimistic marker with server list.
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    expect(repo.calls, hasLength(2));
+    expect(container.read(hazardsControllerProvider).hazards, <Hazard>[
+      pothole,
+      serverBump,
+    ]);
+  });
+
+  test('removeLocalHazard immediately removes matching optimistic hazard without touching others', () async {
+    final _RecordingHazardRepository repo = _RecordingHazardRepository();
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        backendStatusProvider.overrideWithValue(BackendStatus.unavailable),
+        hazardRepositoryProvider.overrideWithValue(repo),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final HazardsController controller = container.read(
+      hazardsControllerProvider.notifier,
+    );
+    const Hazard localA = Hazard(
+      id: 'local_a',
+      type: HazardType.pothole,
+      position: istanbul,
+      confidence: 0.2,
+      status: HazardStatus.unconfirmed,
+    );
+    const Hazard localB = Hazard(
+      id: 'local_b',
+      type: HazardType.bump,
+      position: istanbul,
+      confidence: 0.2,
+      status: HazardStatus.unconfirmed,
+    );
+
+    controller.recordLocalHazard(localA);
+    controller.recordLocalHazard(localB);
+    expect(container.read(hazardsControllerProvider).hazards, <Hazard>[
+      localA,
+      localB,
+    ]);
+
+    controller.removeLocalHazard('local_a');
+    expect(container.read(hazardsControllerProvider).hazards, <Hazard>[localB]);
+    // Offline mode should never schedule a repository fetch.
+    expect(repo.calls, isEmpty);
+  });
 }

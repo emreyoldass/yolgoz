@@ -131,5 +131,41 @@
   "settingsDeleteDataSuccess": "Verileriniz başarıyla silindi.",
   "settingsDeleteDataOfflineError": "Sunucuya ulaşılamadı. Yerel kuyruk temizlendi; sunucu verilerini silmek için çevrimiçi olduğunuzda tekrar deneyin.",
   "settingsDeleteDataAuthError": "Verileri silmek için oturum doğrulanamadı. Lütfen tekrar deneyin.",
-  "settingsDeleteDataError": "Verileriniz silinirken bir hata oluştu. Lütfen tekrar deneyin."
+  "settingsDeleteDataError": "Verileriniz silinirken bir hata oluştu. Lütfen tekrar deneyin.",
+  "autoDetectedPotholeBanner": "Otomatik algılandı: Çukur eklendi",
+  "autoDetectedBumpBanner": "Otomatik algılandı: Tümsek eklendi",
+  "drawerSubtitle": "Çukur ve Tümsek Haritası",
+  "drawerMapTitle": "Harita",
+  "drawerAutoDetectionTitle": "Otomatik Algılama",
+  "drawerDetectionStatusOff": "Kapalı",
+  "drawerDetectionStatusActive": "Aktif",
+  "drawerDetectionStatusPaused": "Beklemede",
+  "drawerDetectionStatusUnsupported": "Desteklenmiyor",
+  "drawerDetectionSummary": "{status} · Bu oturumda: {count}",
+  "@drawerDetectionSummary": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "drawerReportQueueTitle": "Bildirim Kuyruğu",
+  "drawerReportQueueSummary": "Bekleyen: {pending} · Gönderilen: {uploaded}",
+  "@drawerReportQueueSummary": {
+    "placeholders": {
+      "pending": {
+        "type": "int"
+      },
+      "uploaded": {
+        "type": "int"
+      }
+    }
+  },
+  "drawerSyncNowAction": "Şimdi senkronize et",
+  "drawerSyncingLabel": "Senkronize ediliyor...",
+  "drawerSettingsTitle": "Ayarlar ve Gizlilik (KVKK)",
+  "drawerLanguageTitle": "Dil (TR / EN)"
 }

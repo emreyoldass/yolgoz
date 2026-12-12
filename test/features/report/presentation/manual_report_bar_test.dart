@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yolgoz/app/l10n/generated/app_localizations.dart';
 import 'package:yolgoz/core/errors/failure.dart';
 import 'package:yolgoz/features/hazards/domain/hazard.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_status.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_type.dart';
 import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
 import 'package:yolgoz/features/map/domain/location_permission_status.dart';
@@ -106,15 +107,22 @@ class _InMemorySafetyWarningStore implements SafetyWarningStore {
 }
 
 class _NoopViewportController implements MapViewportController {
+  List<Hazard> latestHazards = const <Hazard>[];
+
   @override
   Future<void> animateTo(LatLngPoint target, {required double zoom}) async {}
 
   @override
-  Future<void> setHazards(List<Hazard> hazards) async {}
+  Future<void> setHazards(List<Hazard> hazards) async {
+    latestHazards = List<Hazard>.unmodifiable(hazards);
+  }
 }
 
-Widget _fakeMapBuilder(MapViewConfig config) {
-  config.onMapCreated(_NoopViewportController());
+Widget _fakeMapBuilder(
+  MapViewConfig config, {
+  _NoopViewportController? controller,
+}) {
+  config.onMapCreated(controller ?? _NoopViewportController());
   return const SizedBox.expand(key: Key('manual_report_test_map'));
 }
 
@@ -124,6 +132,7 @@ Widget _buildMapHarness({
   SafetyWarningStore? warningStore,
   DateTime Function()? clock,
   Locale locale = const Locale('tr'),
+  _NoopViewportController? viewportController,
 }) {
   final DateTime Function() effectiveClock =
       clock ?? () => DateTime.utc(2026, 6, 1, 12);
@@ -132,7 +141,10 @@ Widget _buildMapHarness({
   return ProviderScope(
     overrides: [
       locationRepositoryProvider.overrideWithValue(locationRepo),
-      mapViewBuilderProvider.overrideWithValue(_fakeMapBuilder),
+      mapViewBuilderProvider.overrideWithValue(
+        (MapViewConfig config) =>
+            _fakeMapBuilder(config, controller: viewportController),
+      ),
       reportRepositoryProvider.overrideWithValue(reportRepo),
       enqueueReportProvider.overrideWithValue(
         EnqueueReport(
@@ -274,12 +286,14 @@ void main() {
         ),
       );
       final _FakeReportRepository reportRepo = _FakeReportRepository();
+      final _NoopViewportController viewport = _NoopViewportController();
 
       await tester.pumpWidget(
         _buildMapHarness(
           locationRepo: locationRepo,
           reportRepo: reportRepo,
           warningStore: _InMemorySafetyWarningStore(seen: true),
+          viewportController: viewport,
         ),
       );
       await tester.pumpAndSettle();
@@ -298,6 +312,12 @@ void main() {
       expect(saved.latitude, 39.9334);
       expect(saved.longitude, 32.8597);
 
+      // Optimistic passive (unconfirmed) marker immediately appears on the map.
+      expect(viewport.latestHazards, hasLength(1));
+      expect(viewport.latestHazards.single.id, 'local_${saved.localId}');
+      expect(viewport.latestHazards.single.type, HazardType.pothole);
+      expect(viewport.latestHazards.single.status, HazardStatus.unconfirmed);
+
       // Verify 5-second SnackBar with "Geri al" action.
       final Finder snackBarFinder = find.byType(SnackBar);
       expect(snackBarFinder, findsOneWidget);
@@ -306,12 +326,13 @@ void main() {
       expect(find.text('Çukur bildirildi'), findsOneWidget);
       expect(find.text('Geri al'), findsOneWidget);
 
-      // Tapping Undo removes the queued report by localId.
+      // Tapping Undo removes both the queued report and the optimistic map marker.
       await tester.tap(find.text('Geri al'));
       await tester.pumpAndSettle();
 
       expect(reportRepo.queued, isEmpty);
       expect(reportRepo.removedIds, <String>[saved.localId]);
+      expect(viewport.latestHazards, isEmpty);
     },
   );
 

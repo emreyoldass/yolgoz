@@ -7,6 +7,7 @@ import 'package:yolgoz/app/l10n/generated/app_localizations.dart';
 import 'package:yolgoz/app/locale_provider.dart';
 import 'package:yolgoz/app/router/app_router.dart';
 import 'package:yolgoz/features/alerts/presentation/proximity_alert_banner.dart';
+import 'package:yolgoz/features/detection/presentation/auto_detected_banner.dart';
 import 'package:yolgoz/features/detection/presentation/detection_toggle_chip.dart';
 import 'package:yolgoz/features/detection/presentation/field_test_recorder.dart';
 import 'package:yolgoz/features/hazards/domain/hazard.dart';
@@ -17,6 +18,7 @@ import 'package:yolgoz/features/map/domain/location_permission_status.dart';
 import 'package:yolgoz/features/map/domain/map_constants.dart';
 import 'package:yolgoz/features/map/presentation/location_denied_banner.dart';
 import 'package:yolgoz/features/map/presentation/location_rationale_sheet.dart';
+import 'package:yolgoz/features/map/presentation/map_navigation_drawer.dart';
 import 'package:yolgoz/features/map/presentation/map_providers.dart';
 import 'package:yolgoz/features/map/presentation/map_view_builder.dart';
 import 'package:yolgoz/features/report/presentation/manual_report_bar.dart';
@@ -182,6 +184,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     });
 
     return Scaffold(
+      drawer: const MapNavigationDrawer(),
       appBar: AppBar(
         title: Text(l10n.appTitle),
         actions: <Widget>[
@@ -227,6 +230,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   const ProximityAlertBanner(),
+                  const AutoDetectedBanner(),
                   if (state.showDeniedBanner) ...<Widget>[
                     LocationDeniedBanner(
                       onOpenSettings: () => unawaited(

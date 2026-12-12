@@ -10,6 +10,7 @@ import 'package:yolgoz/features/detection/data/detection_service_runner.dart';
 import 'package:yolgoz/features/detection/data/gps_stream_source.dart';
 import 'package:yolgoz/features/detection/data/sensor_stream_source.dart';
 import 'package:yolgoz/features/detection/domain/accel_sample.dart';
+import 'package:yolgoz/features/detection/domain/detected_hazard_event.dart';
 import 'package:yolgoz/features/detection/domain/detection_repository.dart';
 import 'package:yolgoz/features/detection/domain/detection_status.dart';
 import 'package:yolgoz/features/detection/domain/gps_fix.dart';
@@ -216,63 +217,74 @@ void main() {
       await gps.close();
     });
 
-    test(
-      'enqueues pothole and speed bump end-to-end with source=sensor',
-      () async {
-        await engine.start();
-        expect(engine.currentStatus, DetectionStatus.running);
-        expect(sensor.lastSamplingPeriod, const Duration(milliseconds: 20));
+    test('enqueues pothole and speed bump end-to-end with source=sensor and emits detectedEventsStream', () async {
+      final List<DetectedHazardEvent> detectedEvents = <DetectedHazardEvent>[];
+      final StreamSubscription<DetectedHazardEvent> eventSub = engine
+          .detectedEventsStream
+          .listen(detectedEvents.add);
+      addTearDown(eventSub.cancel);
 
-        // Pothole at 45 km/h.
-        gps.emit(
-          GpsFix(
-            latitude: 39.9208,
-            longitude: 32.8541,
-            speedKmh: 45.0,
-            accuracyM: 6.0,
-            timestamp: t0,
-          ),
-        );
-        await _flushEventQueue();
-        _emitPotholeBurst(sensor, t0);
-        await _flushEventQueue();
+      await engine.start();
+      expect(engine.currentStatus, DetectionStatus.running);
+      expect(sensor.lastSamplingPeriod, const Duration(milliseconds: 20));
 
-        // Move > 10 m and > 2 s later for a speed bump at 30 km/h.
-        final DateTime tBump = t0.add(const Duration(seconds: 5));
-        gps.emit(
-          GpsFix(
-            latitude: 39.9218,
-            longitude: 32.8551,
-            speedKmh: 30.0,
-            accuracyM: 8.0,
-            timestamp: tBump,
-          ),
-        );
-        await _flushEventQueue();
-        _emitBumpBurst(sensor, tBump);
-        await _flushEventQueue();
+      // Pothole at 45 km/h.
+      gps.emit(
+        GpsFix(
+          latitude: 39.9208,
+          longitude: 32.8541,
+          speedKmh: 45.0,
+          accuracyM: 6.0,
+          timestamp: t0,
+        ),
+      );
+      await _flushEventQueue();
+      _emitPotholeBurst(sensor, t0);
+      await _flushEventQueue();
 
-        expect(reportRepo.enqueued, hasLength(2));
+      // Move > 10 m and > 2 s later for a speed bump at 30 km/h.
+      final DateTime tBump = t0.add(const Duration(seconds: 5));
+      gps.emit(
+        GpsFix(
+          latitude: 39.9218,
+          longitude: 32.8551,
+          speedKmh: 30.0,
+          accuracyM: 8.0,
+          timestamp: tBump,
+        ),
+      );
+      await _flushEventQueue();
+      _emitBumpBurst(sensor, tBump);
+      await _flushEventQueue();
 
-        final Report pothole = reportRepo.enqueued[0];
-        expect(pothole.type, HazardType.pothole);
-        expect(pothole.source, ReportSource.sensor);
-        expect(pothole.latitude, 39.9208);
-        expect(pothole.longitude, 32.8541);
-        expect(pothole.speedKmh, 45.0);
-        expect(pothole.magnitude, isNotNull);
-        expect(pothole.magnitude!, greaterThan(0.0));
+      expect(reportRepo.enqueued, hasLength(2));
 
-        final Report bump = reportRepo.enqueued[1];
-        expect(bump.type, HazardType.bump);
-        expect(bump.source, ReportSource.sensor);
-        expect(bump.latitude, 39.9218);
-        expect(bump.longitude, 32.8551);
-        expect(bump.speedKmh, 30.0);
-        expect(bump.magnitude, isNotNull);
-        expect(bump.magnitude!, greaterThan(0.0));
-      },
-    );
+      final Report pothole = reportRepo.enqueued[0];
+      expect(pothole.type, HazardType.pothole);
+      expect(pothole.source, ReportSource.sensor);
+      expect(pothole.latitude, 39.9208);
+      expect(pothole.longitude, 32.8541);
+      expect(pothole.speedKmh, 45.0);
+      expect(pothole.magnitude, isNotNull);
+      expect(pothole.magnitude!, greaterThan(0.0));
+
+      final Report bump = reportRepo.enqueued[1];
+      expect(bump.type, HazardType.bump);
+      expect(bump.source, ReportSource.sensor);
+      expect(bump.latitude, 39.9218);
+      expect(bump.longitude, 32.8551);
+      expect(bump.speedKmh, 30.0);
+      expect(bump.magnitude, isNotNull);
+      expect(bump.magnitude!, greaterThan(0.0));
+
+      expect(detectedEvents, hasLength(2));
+      expect(detectedEvents[0].type, HazardType.pothole);
+      expect(detectedEvents[0].latitude, 39.9208);
+      expect(detectedEvents[0].longitude, 32.8541);
+      expect(detectedEvents[1].type, HazardType.bump);
+      expect(detectedEvents[1].latitude, 39.9218);
+      expect(detectedEvents[1].longitude, 32.8551);
+    });
 
     test(
       'pauses accelerometer when stationary and resumes at speed >= 15 km/h',

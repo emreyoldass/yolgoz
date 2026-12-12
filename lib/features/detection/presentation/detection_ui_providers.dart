@@ -5,8 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:yolgoz/features/detection/data/detection_providers.dart';
 import 'package:yolgoz/features/detection/data/detection_service_runner.dart';
 import 'package:yolgoz/features/detection/data/foreground_detection_repository.dart';
+import 'package:yolgoz/features/detection/domain/detected_hazard_event.dart';
 import 'package:yolgoz/features/detection/domain/detection_repository.dart';
 import 'package:yolgoz/features/detection/domain/detection_status.dart';
+import 'package:yolgoz/features/hazards/domain/hazard.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_status.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_type.dart';
+import 'package:yolgoz/features/hazards/presentation/hazards_providers.dart';
+import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
 import 'package:yolgoz/features/map/domain/location_permission_status.dart';
 import 'package:yolgoz/features/map/domain/location_repository.dart';
 import 'package:yolgoz/features/map/presentation/map_providers.dart';
@@ -35,6 +41,10 @@ notificationPermissionRequesterProvider =
     Provider<NotificationPermissionRequester>((Ref ref) {
       return () async => true;
     });
+
+/// Duration that the live auto-detected feedback banner stays visible.
+final Provider<Duration> autoDetectedBannerDurationProvider =
+    Provider<Duration>((Ref ref) => const Duration(seconds: 3));
 
 /// Outcome of attempting to toggle automatic hazard detection.
 sealed class DetectionToggleOutcome {
@@ -86,12 +96,14 @@ final class DetectionToggleBusy extends DetectionToggleOutcome {
   const DetectionToggleBusy();
 }
 
-/// Immutable UI state for the automatic detection toggle chip.
+/// Immutable UI state for automatic detection status and live feedback.
 final class DetectionUiState {
   /// Creates a [DetectionUiState].
   const DetectionUiState({
     this.status = DetectionStatus.stopped,
     this.isBusy = false,
+    this.sessionDetectedCount = 0,
+    this.lastDetectedType,
   });
 
   /// Current lifecycle status of automatic detection.
@@ -99,6 +111,12 @@ final class DetectionUiState {
 
   /// Whether a permission check or start/stop transition is running.
   final bool isBusy;
+
+  /// Number of hazards automatically detected during this app session.
+  final int sessionDetectedCount;
+
+  /// Most recently auto-detected hazard type while the feedback banner is shown.
+  final HazardType? lastDetectedType;
 
   /// Whether automatic detection is currently enabled (running or paused).
   bool get isActive =>
@@ -109,10 +127,20 @@ final class DetectionUiState {
   bool get isUnsupported => status == DetectionStatus.unsupported;
 
   /// Returns a copy of this state with updated fields.
-  DetectionUiState copyWith({DetectionStatus? status, bool? isBusy}) {
+  DetectionUiState copyWith({
+    DetectionStatus? status,
+    bool? isBusy,
+    int? sessionDetectedCount,
+    HazardType? lastDetectedType,
+    bool clearLastDetected = false,
+  }) {
     return DetectionUiState(
       status: status ?? this.status,
       isBusy: isBusy ?? this.isBusy,
+      sessionDetectedCount: sessionDetectedCount ?? this.sessionDetectedCount,
+      lastDetectedType: clearLastDetected
+          ? null
+          : (lastDetectedType ?? this.lastDetectedType),
     );
   }
 }
@@ -123,6 +151,9 @@ final class DetectionUiState {
 /// only when the user enables detection so initial map render stays lightweight.
 final class DetectionUiController extends Notifier<DetectionUiState> {
   StreamSubscription<DetectionStatus>? _statusSubscription;
+  StreamSubscription<DetectedHazardEvent>? _detectedEventsSubscription;
+  Timer? _bannerDismissTimer;
+  int _localAutoHazardCounter = 0;
 
   @override
   DetectionUiState build() {
@@ -130,6 +161,10 @@ final class DetectionUiController extends Notifier<DetectionUiState> {
     ref.onDispose(() {
       unawaited(_statusSubscription?.cancel());
       _statusSubscription = null;
+      unawaited(_detectedEventsSubscription?.cancel());
+      _detectedEventsSubscription = null;
+      _bannerDismissTimer?.cancel();
+      _bannerDismissTimer = null;
     });
     return DetectionUiState(
       status: isSupported
@@ -191,7 +226,7 @@ final class DetectionUiController extends Notifier<DetectionUiState> {
         return const DetectionToggleUnsupported();
       }
 
-      _subscribeToStatus(repository);
+      _subscribeToRepository(repository);
 
       if (repository is ForegroundDetectionRepository) {
         await repository.startWithNotification(notification);
@@ -235,6 +270,8 @@ final class DetectionUiController extends Notifier<DetectionUiState> {
         detectionRepositoryProvider,
       );
       await repository.stop();
+      unawaited(_detectedEventsSubscription?.cancel());
+      _detectedEventsSubscription = null;
       if (!ref.mounted) {
         return const DetectionToggleFailed();
       }
@@ -249,7 +286,7 @@ final class DetectionUiController extends Notifier<DetectionUiState> {
     }
   }
 
-  void _subscribeToStatus(DetectionRepository repository) {
+  void _subscribeToRepository(DetectionRepository repository) {
     unawaited(_statusSubscription?.cancel());
     _statusSubscription = repository.statusStream.listen((
       DetectionStatus next,
@@ -258,6 +295,53 @@ final class DetectionUiController extends Notifier<DetectionUiState> {
         return;
       }
       state = state.copyWith(status: next);
+    });
+
+    unawaited(_detectedEventsSubscription?.cancel());
+    _detectedEventsSubscription = repository.detectedEventsStream.listen(
+      _handleDetectedEvent,
+    );
+  }
+
+  void _handleDetectedEvent(DetectedHazardEvent event) {
+    if (!ref.mounted) {
+      return;
+    }
+
+    _localAutoHazardCounter += 1;
+    final String localId =
+        'local_auto_${event.timestamp.microsecondsSinceEpoch}_$_localAutoHazardCounter';
+    ref
+        .read(hazardsControllerProvider.notifier)
+        .recordLocalHazard(
+          Hazard(
+            id: localId,
+            type: event.type,
+            position: LatLngPoint(
+              latitude: event.latitude,
+              longitude: event.longitude,
+            ),
+            confidence: 0.2,
+            status: HazardStatus.unconfirmed,
+            uniqueDevices: 1,
+          ),
+        );
+
+    state = state.copyWith(
+      sessionDetectedCount: state.sessionDetectedCount + 1,
+      lastDetectedType: event.type,
+    );
+
+    _bannerDismissTimer?.cancel();
+    final Duration displayDuration = ref.read(
+      autoDetectedBannerDurationProvider,
+    );
+    _bannerDismissTimer = Timer(displayDuration, () {
+      _bannerDismissTimer = null;
+      if (!ref.mounted) {
+        return;
+      }
+      state = state.copyWith(clearLastDetected: true);
     });
   }
 }

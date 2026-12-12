@@ -56,6 +56,8 @@ final class DetectionEngine implements DetectionRepository {
 
   final StreamController<DetectionStatus> _statusController =
       StreamController<DetectionStatus>.broadcast();
+  final StreamController<DetectedHazardEvent> _detectedEventsController =
+      StreamController<DetectedHazardEvent>.broadcast();
 
   DetectionStatus _status;
   bool _started = false;
@@ -72,6 +74,10 @@ final class DetectionEngine implements DetectionRepository {
 
   @override
   Stream<DetectionStatus> get statusStream => _statusController.stream;
+
+  @override
+  Stream<DetectedHazardEvent> get detectedEventsStream =>
+      _detectedEventsController.stream;
 
   @override
   Future<void> start() async {
@@ -123,6 +129,7 @@ final class DetectionEngine implements DetectionRepository {
     await stop();
     _disposed = true;
     await _pendingEnqueue;
+    await _detectedEventsController.close();
     await _statusController.close();
   }
 
@@ -178,6 +185,9 @@ final class DetectionEngine implements DetectionRepository {
       return;
     }
 
+    if (!_detectedEventsController.isClosed) {
+      _detectedEventsController.add(event);
+    }
     _pendingEnqueue = _pendingEnqueue.then((_) => _enqueueDetectedEvent(event));
   }
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:yolgoz/features/detection/data/detection_service_runner.dart';
+import 'package:yolgoz/features/detection/domain/detected_hazard_event.dart';
 import 'package:yolgoz/features/detection/domain/detection_repository.dart';
 import 'package:yolgoz/features/detection/domain/detection_status.dart';
 
@@ -27,6 +28,9 @@ final class ForegroundDetectionRepository implements DetectionRepository {
            : DetectionStatus.unsupported {
     if (_isSupported) {
       _engineStatusSubscription = _engine.statusStream.listen(_handleStatus);
+      _engineDetectedEventsSubscription = _engine.detectedEventsStream.listen(
+        _handleDetectedEvent,
+      );
     }
   }
 
@@ -37,8 +41,11 @@ final class ForegroundDetectionRepository implements DetectionRepository {
 
   final StreamController<DetectionStatus> _statusController =
       StreamController<DetectionStatus>.broadcast();
+  final StreamController<DetectedHazardEvent> _detectedEventsController =
+      StreamController<DetectedHazardEvent>.broadcast();
 
   StreamSubscription<DetectionStatus>? _engineStatusSubscription;
+  StreamSubscription<DetectedHazardEvent>? _engineDetectedEventsSubscription;
   DetectionStatus _status;
   bool _started = false;
   bool _starting = false;
@@ -52,6 +59,10 @@ final class ForegroundDetectionRepository implements DetectionRepository {
 
   @override
   Stream<DetectionStatus> get statusStream => _statusController.stream;
+
+  @override
+  Stream<DetectedHazardEvent> get detectedEventsStream =>
+      _detectedEventsController.stream;
 
   @override
   Future<void> start() => startWithNotification(_defaultNotification);
@@ -123,7 +134,17 @@ final class ForegroundDetectionRepository implements DetectionRepository {
     _disposed = true;
     await _engineStatusSubscription?.cancel();
     _engineStatusSubscription = null;
+    await _engineDetectedEventsSubscription?.cancel();
+    _engineDetectedEventsSubscription = null;
+    await _detectedEventsController.close();
     await _statusController.close();
+  }
+
+  void _handleDetectedEvent(DetectedHazardEvent event) {
+    if (_disposed || !_isSupported || _detectedEventsController.isClosed) {
+      return;
+    }
+    _detectedEventsController.add(event);
   }
 
   void _handleStatus(DetectionStatus next) {

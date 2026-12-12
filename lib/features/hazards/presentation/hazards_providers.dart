@@ -28,6 +28,11 @@ final Provider<Duration> hazardsDebounceDurationProvider = Provider<Duration>(
   (Ref ref) => HazardQueryConstants.idleDebounce,
 );
 
+/// Delay before refreshing the viewport after recording an optimistic local hazard.
+final Provider<Duration> hazardsLocalRefreshDelayProvider = Provider<Duration>(
+  (Ref ref) => const Duration(milliseconds: 1500),
+);
+
 /// Exposes a [HazardRpcClient] when Supabase is initialized, else `null`.
 final Provider<HazardRpcClient?> hazardRpcClientProvider =
     Provider<HazardRpcClient?>((Ref ref) {
@@ -103,8 +108,10 @@ final class HazardsController extends Notifier<HazardsViewState> {
   late HazardRepository _repository;
   late DateTime Function() _clock;
   late Duration _debounceDuration;
+  late Duration _localRefreshDelay;
 
   Timer? _debounceTimer;
+  Timer? _localRefreshTimer;
   _ViewportQuery? _lastQuery;
   int _activeRequestToken = 0;
 
@@ -113,16 +120,21 @@ final class HazardsController extends Notifier<HazardsViewState> {
     _repository = ref.watch(hazardRepositoryProvider);
     _clock = ref.watch(hazardsClockProvider);
     _debounceDuration = ref.watch(hazardsDebounceDurationProvider);
+    _localRefreshDelay = ref.watch(hazardsLocalRefreshDelayProvider);
     final BackendStatus backendStatus = ref.watch(backendStatusProvider);
     final bool isAvailable = backendStatus == BackendStatus.available;
 
     _debounceTimer?.cancel();
     _debounceTimer = null;
+    _localRefreshTimer?.cancel();
+    _localRefreshTimer = null;
     _activeRequestToken += 1;
 
     ref.onDispose(() {
       _debounceTimer?.cancel();
       _debounceTimer = null;
+      _localRefreshTimer?.cancel();
+      _localRefreshTimer = null;
       _activeRequestToken += 1;
     });
 
@@ -151,6 +163,8 @@ final class HazardsController extends Notifier<HazardsViewState> {
     _lastQuery = query;
     _debounceTimer?.cancel();
     _debounceTimer = null;
+    _localRefreshTimer?.cancel();
+    _localRefreshTimer = null;
 
     if (!zoom.isFinite || zoom < HazardQueryConstants.minFetchZoom) {
       _activeRequestToken += 1;
@@ -172,6 +186,48 @@ final class HazardsController extends Notifier<HazardsViewState> {
     }
 
     _scheduleFetch(query);
+  }
+
+  /// Immediately adds an optimistic local [hazard] to the map, invalidates the
+  /// 60-second in-memory viewport cache, and schedules a viewport refresh when
+  /// the backend is available so server data replaces the optimistic marker.
+  void recordLocalHazard(Hazard hazard, {bool immediateRefresh = false}) {
+    final List<Hazard> updated = <Hazard>[
+      ...state.hazards.where((Hazard h) => h.id != hazard.id),
+      hazard,
+    ];
+    state = state.copyWith(hazards: updated);
+    _cache.clear();
+
+    final _ViewportQuery? lastQuery = _lastQuery;
+    if (!state.isBackendAvailable ||
+        lastQuery == null ||
+        !lastQuery.zoom.isFinite ||
+        lastQuery.zoom < HazardQueryConstants.minFetchZoom) {
+      return;
+    }
+
+    _localRefreshTimer?.cancel();
+    if (immediateRefresh) {
+      _localRefreshTimer = null;
+      unawaited(_executeFetch(lastQuery));
+      return;
+    }
+
+    _localRefreshTimer = Timer(_localRefreshDelay, () {
+      _localRefreshTimer = null;
+      unawaited(_executeFetch(lastQuery));
+    });
+  }
+
+  /// Immediately removes an optimistic local hazard with [localId] from the map.
+  void removeLocalHazard(String localId) {
+    final List<Hazard> remaining = state.hazards
+        .where((Hazard h) => h.id != localId)
+        .toList(growable: false);
+    if (remaining.length != state.hazards.length) {
+      state = state.copyWith(hazards: remaining);
+    }
   }
 
   /// Submits a community [verdict] for [hazardId], invalidating the in-memory

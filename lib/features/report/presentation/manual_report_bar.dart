@@ -3,7 +3,11 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yolgoz/app/l10n/generated/app_localizations.dart';
+import 'package:yolgoz/features/hazards/domain/hazard.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_status.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_type.dart';
+import 'package:yolgoz/features/hazards/presentation/hazards_providers.dart';
+import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
 import 'package:yolgoz/features/map/domain/location_permission_status.dart';
 import 'package:yolgoz/features/map/presentation/map_providers.dart';
 import 'package:yolgoz/features/report/domain/report.dart';
@@ -83,6 +87,22 @@ class ManualReportBar extends ConsumerWidget {
 
     switch (outcome) {
       case ManualReportQueued(:final Report report):
+        final String localHazardId = 'local_${report.localId}';
+        ref
+            .read(hazardsControllerProvider.notifier)
+            .recordLocalHazard(
+              Hazard(
+                id: localHazardId,
+                type: report.type,
+                position: LatLngPoint(
+                  latitude: report.latitude,
+                  longitude: report.longitude,
+                ),
+                confidence: 0.2,
+                status: HazardStatus.unconfirmed,
+                uniqueDevices: 1,
+              ),
+            );
         final String message = report.type == HazardType.pothole
             ? l10n.manualReportPotholeSuccess
             : l10n.manualReportBumpSuccess;
@@ -97,6 +117,9 @@ class ManualReportBar extends ConsumerWidget {
               action: SnackBarAction(
                 label: l10n.manualReportUndoAction,
                 onPressed: () {
+                  ref
+                      .read(hazardsControllerProvider.notifier)
+                      .removeLocalHazard(localHazardId);
                   unawaited(
                     ref
                         .read(manualReportControllerProvider.notifier)

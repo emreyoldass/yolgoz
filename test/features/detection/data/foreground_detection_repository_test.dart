@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yolgoz/features/detection/data/detection_service_runner.dart';
 import 'package:yolgoz/features/detection/data/foreground_detection_repository.dart';
+import 'package:yolgoz/features/detection/domain/detected_hazard_event.dart';
 import 'package:yolgoz/features/detection/domain/detection_repository.dart';
 import 'package:yolgoz/features/detection/domain/detection_status.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_type.dart';
 
 final class _FakeDetectionServiceRunner implements DetectionServiceRunner {
   _FakeDetectionServiceRunner({
@@ -79,6 +81,8 @@ final class _FakeDetectionEngine implements DetectionRepository {
   final List<String>? _callLog;
   final StreamController<DetectionStatus> _statusController =
       StreamController<DetectionStatus>.broadcast();
+  final StreamController<DetectedHazardEvent> _detectedEventsController =
+      StreamController<DetectedHazardEvent>.broadcast();
 
   DetectionStatus _status;
   DetectionStatus startStatus;
@@ -91,6 +95,10 @@ final class _FakeDetectionEngine implements DetectionRepository {
 
   @override
   Stream<DetectionStatus> get statusStream => _statusController.stream;
+
+  @override
+  Stream<DetectedHazardEvent> get detectedEventsStream =>
+      _detectedEventsController.stream;
 
   @override
   Future<void> start() async {
@@ -111,7 +119,14 @@ final class _FakeDetectionEngine implements DetectionRepository {
 
   void emitStatus(DetectionStatus status) => _setStatus(status);
 
+  void emitDetectedEvent(DetectedHazardEvent event) {
+    if (!_detectedEventsController.isClosed) {
+      _detectedEventsController.add(event);
+    }
+  }
+
   Future<void> dispose() async {
+    await _detectedEventsController.close();
     await _statusController.close();
   }
 
@@ -351,6 +366,38 @@ void main() {
         DetectionStatus.pausedStationary,
         DetectionStatus.stopped,
       ]);
+    });
+
+    test('forwards detectedEventsStream from underlying engine', () async {
+      final _FakeDetectionServiceRunner runner = _FakeDetectionServiceRunner();
+      final _FakeDetectionEngine engine = _FakeDetectionEngine();
+      final ForegroundDetectionRepository repository =
+          ForegroundDetectionRepository(engine: engine, runner: runner);
+      addTearDown(() async {
+        await repository.dispose();
+        await runner.dispose();
+        await engine.dispose();
+      });
+
+      final List<DetectedHazardEvent> received = <DetectedHazardEvent>[];
+      final StreamSubscription<DetectedHazardEvent> sub = repository
+          .detectedEventsStream
+          .listen(received.add);
+      addTearDown(sub.cancel);
+
+      final DetectedHazardEvent event = DetectedHazardEvent(
+        type: HazardType.pothole,
+        magnitude: 7.4,
+        speedKmh: 42.0,
+        latitude: 41.0082,
+        longitude: 28.9784,
+        accuracyM: 6.0,
+        timestamp: DateTime.utc(2026, 12, 12, 12, 0),
+      );
+      engine.emitDetectedEvent(event);
+      await _flushEventQueue();
+
+      expect(received, <DetectedHazardEvent>[event]);
     });
   });
 
