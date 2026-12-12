@@ -1,5 +1,5 @@
 # T-014 Road-sign hazard icons and passive-until-5-confirmations display
-- Status: Needs review
+- Status: Done
 - Milestone: M3
 - Suggested worker: strong coder worker
 - Branch: task/T-014-road-sign-markers
@@ -59,3 +59,5 @@ Replace the basic map markers with clear Turkish triangular road-sign icons for 
 - **Known limits**: None.
 
 ## Chief review
+- Decision: **Done** (approved for merge).
+- Visually verified crisp 4x-supersampled Turkish triangular red-bordered road-sign PNGs (`hazard_pothole.png`, `hazard_bump.png` at 1x/2x/3x), checked `HazardStatus.unconfirmed` + `uniqueDevices` parsing with safe fallback, passive dimmed (`0.45`) vs active full (`1.0`) marker rendering, localized `"Onay bekliyor (X/5)"` / `"Onaylı (Aktif)"` detail sheet, `dart format` (0 changed), `flutter gen-l10n` (0 diff), `flutter analyze` (0 issues), and `flutter test` (155/155 passed).
