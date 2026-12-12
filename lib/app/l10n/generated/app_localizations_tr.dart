@@ -63,7 +63,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get hazardTypeBump => 'Tümsek';
 
   @override
-  String get hazardStatusActive => 'Aktif';
+  String get hazardStatusActive => 'Onaylı (Aktif)';
+
+  @override
+  String hazardStatusUnconfirmed(int count) {
+    return 'Onay bekliyor ($count/5)';
+  }
 
   @override
   String get hazardStatusPossiblyFixed => 'Onarılmış olabilir';
@@ -72,6 +77,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String hazardConfidenceLabel(int percent) {
     return 'Güven: %$percent';
   }
+
+  @override
+  String hazardConfirmationProgressLabel(int count) {
+    return 'Onay ilerlemesi: $count/5';
+  }
+
+  @override
+  String get hazardUnconfirmedHint =>
+      'Bu levha 5 farklı kullanıcı bildirdiğinde aktifleşir.';
 
   @override
   String get hazardPossiblyFixedHint =>

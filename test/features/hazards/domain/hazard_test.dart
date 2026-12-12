@@ -39,6 +39,53 @@ void main() {
       expect(rendered, isNot(contains('41.0082')));
       expect(rendered, isNot(contains('28.9784')));
       expect(rendered, contains('hazard-1'));
+      expect(rendered, contains('uniqueDevices: 1'));
+    });
+
+    test('tracks uniqueDevices, confirmationTarget, and isConfirmed lifecycle helper', () {
+      const LatLngPoint point = LatLngPoint(
+        latitude: 41.0082,
+        longitude: 28.9784,
+      );
+      const Hazard unconfirmed = Hazard(
+        id: 'h-unconfirmed',
+        type: HazardType.pothole,
+        position: point,
+        confidence: 0.4,
+        status: HazardStatus.unconfirmed,
+        uniqueDevices: 3,
+      );
+      const Hazard unconfirmedDifferentCount = Hazard(
+        id: 'h-unconfirmed',
+        type: HazardType.pothole,
+        position: point,
+        confidence: 0.4,
+        status: HazardStatus.unconfirmed,
+        uniqueDevices: 4,
+      );
+      const Hazard confirmed = Hazard(
+        id: 'h-active',
+        type: HazardType.bump,
+        position: point,
+        confidence: 0.9,
+        status: HazardStatus.active,
+        uniqueDevices: 5,
+      );
+      const Hazard fixed = Hazard(
+        id: 'h-fixed',
+        type: HazardType.pothole,
+        position: point,
+        confidence: 0.3,
+        status: HazardStatus.possiblyFixed,
+      );
+
+      expect(Hazard.confirmationTarget, 5);
+      expect(unconfirmed.uniqueDevices, 3);
+      expect(fixed.uniqueDevices, 1);
+      expect(unconfirmed.isConfirmed, isFalse);
+      expect(confirmed.isConfirmed, isTrue);
+      expect(fixed.isConfirmed, isFalse);
+      expect(unconfirmed, isNot(equals(unconfirmedDifferentCount)));
     });
   });
 

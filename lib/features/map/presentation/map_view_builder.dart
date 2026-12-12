@@ -20,28 +20,31 @@ final class HazardMarkerAssets {
   /// Asset path for speed-bump markers (resolved with 2.0x/3.0x variants).
   static const String bumpIcon = 'assets/icons/hazard_bump.png';
 
-  /// Opacity applied to active hazard markers.
+  /// Opacity applied to active (confirmed) road-sign markers.
   static const double activeIconOpacity = 1.0;
 
+  /// Dimmed opacity applied to passive (`unconfirmed` and `possibly_fixed`) markers.
+  static const double passiveIconOpacity = 0.45;
+
   /// Dimmed opacity applied to `possibly_fixed` hazard markers.
-  static const double possiblyFixedIconOpacity = 0.45;
+  static const double possiblyFixedIconOpacity = passiveIconOpacity;
 }
 
 /// Builds MapLibre [SymbolOptions] for rendering [hazard] on the map.
 SymbolOptions symbolOptionsForHazard(Hazard hazard) {
-  final bool isPossiblyFixed = hazard.status == HazardStatus.possiblyFixed;
+  final bool isActive = hazard.status == HazardStatus.active;
   return SymbolOptions(
     geometry: LatLng(hazard.position.latitude, hazard.position.longitude),
     iconImage: switch (hazard.type) {
       HazardType.pothole => HazardMarkerAssets.potholeIcon,
       HazardType.bump => HazardMarkerAssets.bumpIcon,
     },
-    iconOpacity: isPossiblyFixed
-        ? HazardMarkerAssets.possiblyFixedIconOpacity
-        : HazardMarkerAssets.activeIconOpacity,
+    iconOpacity: isActive
+        ? HazardMarkerAssets.activeIconOpacity
+        : HazardMarkerAssets.passiveIconOpacity,
     iconSize: 1.0,
     iconAnchor: 'center',
-    zIndex: isPossiblyFixed ? 1 : 2,
+    zIndex: isActive ? 2 : 1,
   );
 }
 

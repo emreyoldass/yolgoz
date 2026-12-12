@@ -262,7 +262,7 @@ void main() {
 
       expect(find.byType(HazardDetailSheet), findsOneWidget);
       expect(find.text('Çukur'), findsOneWidget);
-      expect(find.text('Aktif'), findsOneWidget);
+      expect(find.text('Onaylı (Aktif)'), findsOneWidget);
       expect(find.text('Güven: %80'), findsOneWidget);
       expect(find.textContaining('41.0082'), findsNothing);
       expect(find.textContaining('28.9784'), findsNothing);

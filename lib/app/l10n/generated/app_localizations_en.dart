@@ -63,7 +63,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hazardTypeBump => 'Speed Bump';
 
   @override
-  String get hazardStatusActive => 'Active';
+  String get hazardStatusActive => 'Confirmed (Active)';
+
+  @override
+  String hazardStatusUnconfirmed(int count) {
+    return 'Pending confirmation ($count/5)';
+  }
 
   @override
   String get hazardStatusPossiblyFixed => 'Possibly fixed';
@@ -72,6 +77,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String hazardConfidenceLabel(int percent) {
     return 'Confidence: $percent%';
   }
+
+  @override
+  String hazardConfirmationProgressLabel(int count) {
+    return 'Confirmation progress: $count/5';
+  }
+
+  @override
+  String get hazardUnconfirmedHint =>
+      'This sign becomes active once 5 different users report it.';
 
   @override
   String get hazardPossiblyFixedHint =>

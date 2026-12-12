@@ -194,8 +194,14 @@ abstract class AppLocalizations {
   /// No description provided for @hazardStatusActive.
   ///
   /// In tr, this message translates to:
-  /// **'Aktif'**
+  /// **'Onaylı (Aktif)'**
   String get hazardStatusActive;
+
+  /// No description provided for @hazardStatusUnconfirmed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay bekliyor ({count}/5)'**
+  String hazardStatusUnconfirmed(int count);
 
   /// No description provided for @hazardStatusPossiblyFixed.
   ///
@@ -208,6 +214,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Güven: %{percent}'**
   String hazardConfidenceLabel(int percent);
+
+  /// No description provided for @hazardConfirmationProgressLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay ilerlemesi: {count}/5'**
+  String hazardConfirmationProgressLabel(int count);
+
+  /// No description provided for @hazardUnconfirmedHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu levha 5 farklı kullanıcı bildirdiğinde aktifleşir.'**
+  String get hazardUnconfirmedHint;
 
   /// No description provided for @hazardPossiblyFixedHint.
   ///
