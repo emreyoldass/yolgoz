@@ -1,5 +1,5 @@
 # T-023 Client-side map marker clustering for dense areas
-- Status: Needs review
+- Status: Done
 - Milestone: M6
 - Suggested worker: strong coder worker
 - Branch: task/T-023-marker-clustering
@@ -51,3 +51,5 @@ Group nearby hazard markers into clean count clusters when zoomed out (`zoom < 1
 - **Known limits**: Grid-cell boundaries are axis-aligned in degrees, so two very close hazards on opposite sides of a grid line can remain separate until zooming out one level.
 
 ## Chief review
+- Decision: **Done** (approved for merge).
+- Checked scope (allowed files only), pure-Dart `HazardCluster` / `HazardClusterer` (`zoom >= 14` pass-through, zoom-scaled grid bucketing, centroid computation, redacted `toString()`), `symbolOptionsForCluster` count badge + tap-to-zoom animation in `MapLibreViewportController`, `dart format` (0 changed), `flutter analyze` (0 issues), and passing unit tests.
