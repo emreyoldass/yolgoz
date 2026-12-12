@@ -832,6 +832,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Harita verisi: © OpenStreetMap katkıda bulunanları · OpenFreeMap'**
   String get settingsMapAttribution;
+
+  /// No description provided for @mapPinReportTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen noktada ne var?'**
+  String get mapPinReportTitle;
+
+  /// No description provided for @mapPinReportSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzun basarak seçtiğiniz noktaya bildirim ekleyin.'**
+  String get mapPinReportSubtitle;
+
+  /// No description provided for @mapPinReportCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get mapPinReportCancel;
 }
 
 class _AppLocalizationsDelegate

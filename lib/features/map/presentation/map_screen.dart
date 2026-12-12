@@ -11,9 +11,12 @@ import 'package:yolgoz/features/detection/presentation/auto_detected_banner.dart
 import 'package:yolgoz/features/detection/presentation/detection_toggle_chip.dart';
 import 'package:yolgoz/features/detection/presentation/field_test_recorder.dart';
 import 'package:yolgoz/features/hazards/domain/hazard.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_status.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_type.dart';
 import 'package:yolgoz/features/hazards/presentation/hazard_detail_sheet.dart';
 import 'package:yolgoz/features/hazards/presentation/hazards_providers.dart';
 import 'package:yolgoz/features/hazards/presentation/offline_status_chip.dart';
+import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
 import 'package:yolgoz/features/map/domain/location_permission_status.dart';
 import 'package:yolgoz/features/map/domain/map_constants.dart';
 import 'package:yolgoz/features/map/presentation/location_denied_banner.dart';
@@ -21,7 +24,11 @@ import 'package:yolgoz/features/map/presentation/location_rationale_sheet.dart';
 import 'package:yolgoz/features/map/presentation/map_navigation_drawer.dart';
 import 'package:yolgoz/features/map/presentation/map_providers.dart';
 import 'package:yolgoz/features/map/presentation/map_view_builder.dart';
+import 'package:yolgoz/features/report/domain/report.dart';
+import 'package:yolgoz/features/report/presentation/driver_safety_warning_dialog.dart';
 import 'package:yolgoz/features/report/presentation/manual_report_bar.dart';
+import 'package:yolgoz/features/report/presentation/manual_report_providers.dart';
+import 'package:yolgoz/features/report/presentation/map_pin_report_sheet.dart';
 
 /// Full-screen map screen with permission rationale, Türkiye fallback, and hazards.
 class MapScreen extends ConsumerStatefulWidget {
@@ -37,6 +44,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   MapViewportController? _viewportController;
   int _appliedCameraMoveId = 0;
   bool _isRationaleSheetOpen = false;
+  bool _isPinReportSheetOpen = false;
 
   @override
   void initState() {
@@ -99,6 +107,130 @@ class _MapScreenState extends ConsumerState<MapScreen>
       return;
     }
     unawaited(showHazardDetailSheet(context, hazard));
+  }
+
+  Future<void> _handleMapLongPressed(LatLngPoint point) async {
+    if (_isPinReportSheetOpen || !mounted) {
+      return;
+    }
+    _isPinReportSheetOpen = true;
+    final HazardType? selectedType;
+    try {
+      selectedType = await showMapPinReportSheet(context);
+    } finally {
+      _isPinReportSheetOpen = false;
+    }
+    if (!mounted || selectedType == null) {
+      return;
+    }
+
+    final ManualReportController controller = ref.read(
+      manualReportControllerProvider.notifier,
+    );
+    if (ref.read(manualReportControllerProvider).isSubmitting) {
+      return;
+    }
+
+    final bool hasSeenWarning = await controller.hasSeenSafetyWarning();
+    if (!mounted) {
+      return;
+    }
+
+    if (!hasSeenWarning) {
+      final bool acknowledged = await showDriverSafetyWarningDialog(context);
+      if (!mounted || !acknowledged) {
+        return;
+      }
+      await controller.markSafetyWarningSeen();
+      if (!mounted) {
+        return;
+      }
+    }
+
+    final ManualReportOutcome outcome = await controller.submitManualReportAt(
+      selectedType,
+      point,
+    );
+    if (!mounted) {
+      return;
+    }
+
+    _showPinReportOutcomeFeedback(outcome);
+  }
+
+  void _showPinReportOutcomeFeedback(ManualReportOutcome outcome) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+
+    switch (outcome) {
+      case ManualReportQueued(:final Report report):
+        final String localHazardId = 'local_${report.localId}';
+        ref
+            .read(hazardsControllerProvider.notifier)
+            .recordLocalHazard(
+              Hazard(
+                id: localHazardId,
+                type: report.type,
+                position: LatLngPoint(
+                  latitude: report.latitude,
+                  longitude: report.longitude,
+                ),
+                confidence: 0.2,
+                status: HazardStatus.unconfirmed,
+                uniqueDevices: 1,
+              ),
+            );
+        final String message = report.type == HazardType.pothole
+            ? l10n.manualReportPotholeSuccess
+            : l10n.manualReportBumpSuccess;
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              behavior: SnackBarBehavior.floating,
+              margin: const EdgeInsets.fromLTRB(12, 0, 80, 108),
+              duration: const Duration(seconds: 5),
+              persist: false,
+              content: Text(message),
+              action: SnackBarAction(
+                label: l10n.manualReportUndoAction,
+                onPressed: () {
+                  ref
+                      .read(hazardsControllerProvider.notifier)
+                      .removeLocalHazard(localHazardId);
+                  unawaited(
+                    ref
+                        .read(manualReportControllerProvider.notifier)
+                        .undoReport(report),
+                  );
+                },
+              ),
+            ),
+          );
+      case ManualReportThrottled():
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              behavior: SnackBarBehavior.floating,
+              margin: const EdgeInsets.fromLTRB(12, 0, 80, 108),
+              content: Text(l10n.manualReportThrottledMessage),
+            ),
+          );
+      case ManualReportFailed():
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              behavior: SnackBarBehavior.floating,
+              margin: const EdgeInsets.fromLTRB(12, 0, 80, 108),
+              content: Text(l10n.manualReportFailedMessage),
+            ),
+          );
+      case ManualReportLocationFailed():
+      case ManualReportBusy():
+        break;
+    }
   }
 
   Future<void> _showRationaleSheet() async {
@@ -217,6 +349,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 onMapCreated: _handleMapCreated,
                 onCameraIdle: _handleCameraIdle,
                 onHazardTapped: _handleHazardTapped,
+                onMapLongPressed: (LatLngPoint point) =>
+                    unawaited(_handleMapLongPressed(point)),
               ),
             ),
           ),

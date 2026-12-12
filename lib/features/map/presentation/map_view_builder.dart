@@ -365,6 +365,7 @@ final class MapViewConfig {
     required this.onMapCreated,
     this.onCameraIdle,
     this.onHazardTapped,
+    this.onMapLongPressed,
   });
 
   /// Initial geographic center for the map camera.
@@ -387,6 +388,9 @@ final class MapViewConfig {
 
   /// Callback invoked when the user taps a rendered hazard marker.
   final void Function(Hazard hazard)? onHazardTapped;
+
+  /// Callback invoked when the user long-presses on the map surface.
+  final void Function(LatLngPoint point)? onMapLongPressed;
 }
 
 /// Builder signature for creating the map widget behind a test seam.
@@ -482,6 +486,14 @@ class _MapLibreMapHostState extends State<_MapLibreMapHost> {
         );
       },
       onCameraIdle: () => unawaited(_emitViewportIdle()),
+      onMapLongClick: (Point<double> _, LatLng coords) {
+        if (!coords.latitude.isFinite || !coords.longitude.isFinite) {
+          return;
+        }
+        widget.config.onMapLongPressed?.call(
+          LatLngPoint(latitude: coords.latitude, longitude: coords.longitude),
+        );
+      },
     );
   }
 }
