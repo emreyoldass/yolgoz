@@ -18,9 +18,10 @@
   - [x] T-013 5-device confirmation threshold and smart-data schema (migration 0003)
   - [x] T-014 Road-sign hazard icons and passive-until-5-confirmations display
   - [x] T-015 Community confirmation UI ("Hâlâ orada" / "Onarıldı")
-- [x] M4 Alerts & polish: proximity warning, battery tuning, KVKK notice, delete-my-data
+- [ ] M4 Alerts & polish: proximity warning, battery tuning, KVKK notice, delete-my-data
   - [x] T-016 Proximity hazard warning engine and driver-safe alert banner
   - [x] T-017 Settings screen, KVKK privacy notice, and "Delete my data" action
+  - [ ] T-018 Navigation drawer menu, live auto-detection feedback, and instant map markers
 - [ ] M5 Release: APK on GitHub; then Play Store; then iOS via cloud CI
 
 ## Sprint 1 order (M0 + M1 — Done)
