@@ -10,4 +10,11 @@ final class AppConfig {
 
   /// Supported ISO-639-1 language codes.
   static const List<String> supportedLocaleCodes = <String>['tr', 'en'];
+
+  /// Optional OpenRouteService free-tier API key supplied via `--dart-define`
+  /// (for example `--dart-define-from-file=env/dev.json`).
+  static const String orsApiKey = String.fromEnvironment('ORS_API_KEY');
+
+  /// Whether an OpenRouteService API key is configured.
+  static bool get hasOrsKey => orsApiKey.trim().isNotEmpty;
 }

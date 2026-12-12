@@ -497,4 +497,96 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get roadQualityAnonymousNote =>
       'Calculated locally from anonymous hazards in view; no route or personal data is stored.';
+
+  @override
+  String get drawerRouteSummaryTitle => 'Route Hazard Summary';
+
+  @override
+  String get routeSummaryTitle => 'Route Hazard Summary';
+
+  @override
+  String get routeSummaryOriginCurrent => 'Start: Your current location';
+
+  @override
+  String get routeSummaryOriginMapCenter => 'Start: Map center';
+
+  @override
+  String get routeSummaryUseMyLocationAction => 'My location';
+
+  @override
+  String get routeSummaryDestinationLabel => 'Search destination';
+
+  @override
+  String get routeSummaryDestinationHint => 'e.g. Kadıköy, Taksim, Ankara...';
+
+  @override
+  String get routeSummarySearchAction => 'Search';
+
+  @override
+  String get routeSummaryNoSuggestions => 'No matching places found.';
+
+  @override
+  String routeSummaryHeadline(int potholes, int bumps) {
+    return '$potholes potholes, $bumps speed bumps on this route';
+  }
+
+  @override
+  String get routeSummaryZeroHazardsNote =>
+      'No recorded hazards found along this route.';
+
+  @override
+  String routeSummaryDistanceLabel(String km) {
+    return '$km km';
+  }
+
+  @override
+  String routeSummaryDurationLabel(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get routeSummaryPotholesLabel => 'Potholes';
+
+  @override
+  String get routeSummaryBumpsLabel => 'Speed Bumps';
+
+  @override
+  String get routeSummaryConfirmedLabel => 'Confirmed';
+
+  @override
+  String get routeSummaryUnconfirmedLabel => 'Pending';
+
+  @override
+  String get routeSummarySevereLabel => 'Severe';
+
+  @override
+  String get routeSummaryApiKeyMissingTitle => 'Route service not configured';
+
+  @override
+  String get routeSummaryApiKeyMissingBody =>
+      'To use route hazard summary, add a free OpenRouteService API key (ORS_API_KEY) to env/dev.json.';
+
+  @override
+  String get routeSummaryErrorRateLimit =>
+      'Free route quota reached. Please try again shortly.';
+
+  @override
+  String get routeSummaryErrorNetwork =>
+      'Could not reach route service. Check your internet connection.';
+
+  @override
+  String get routeSummaryErrorGeneric =>
+      'Could not analyze route. Please try again.';
+
+  @override
+  String get routeSummaryHazardsOfflineNote =>
+      'Hazard backend is offline; hazards along this route may be incomplete.';
+
+  @override
+  String get routeSummarySafetyNotice =>
+      'Driver safety: Only check route summaries while parked.';
+
+  @override
+  String get routeSummaryPrivacyNotice =>
+      'Privacy: Origin, destination, and route are processed in RAM only and are never saved to disk or servers.';
 }

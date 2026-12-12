@@ -499,4 +499,96 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get roadQualityAnonymousNote =>
       'Yalnızca görünür alandaki anonim tehlike kayıtlarından hesaplanır; rota veya kişisel veri tutulmaz.';
+
+  @override
+  String get drawerRouteSummaryTitle => 'Rota Çukur Özeti';
+
+  @override
+  String get routeSummaryTitle => 'Rota Çukur Özeti';
+
+  @override
+  String get routeSummaryOriginCurrent => 'Başlangıç: Mevcut konumunuz';
+
+  @override
+  String get routeSummaryOriginMapCenter => 'Başlangıç: Harita merkezi';
+
+  @override
+  String get routeSummaryUseMyLocationAction => 'Konumum';
+
+  @override
+  String get routeSummaryDestinationLabel => 'Varış noktası ara';
+
+  @override
+  String get routeSummaryDestinationHint => 'Örn. Kadıköy, Taksim, Ankara...';
+
+  @override
+  String get routeSummarySearchAction => 'Ara';
+
+  @override
+  String get routeSummaryNoSuggestions => 'Eşleşen yer bulunamadı.';
+
+  @override
+  String routeSummaryHeadline(int potholes, int bumps) {
+    return 'Bu rotada $potholes çukur, $bumps tümsek var';
+  }
+
+  @override
+  String get routeSummaryZeroHazardsNote =>
+      'Bu rota boyunca kayıtlı tehlike bulunmadı.';
+
+  @override
+  String routeSummaryDistanceLabel(String km) {
+    return '$km km';
+  }
+
+  @override
+  String routeSummaryDurationLabel(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String get routeSummaryPotholesLabel => 'Çukur';
+
+  @override
+  String get routeSummaryBumpsLabel => 'Tümsek';
+
+  @override
+  String get routeSummaryConfirmedLabel => 'Onaylı';
+
+  @override
+  String get routeSummaryUnconfirmedLabel => 'Onay bekliyor';
+
+  @override
+  String get routeSummarySevereLabel => 'Derin';
+
+  @override
+  String get routeSummaryApiKeyMissingTitle => 'Rota servisi yapılandırılmadı';
+
+  @override
+  String get routeSummaryApiKeyMissingBody =>
+      'Rota çukur özetini kullanmak için ücretsiz OpenRouteService API anahtarını (ORS_API_KEY) env/dev.json dosyasına ekleyin.';
+
+  @override
+  String get routeSummaryErrorRateLimit =>
+      'Ücretsiz rota kotasına ulaşıldı. Lütfen biraz sonra tekrar deneyin.';
+
+  @override
+  String get routeSummaryErrorNetwork =>
+      'Rota servisine ulaşılamadı. İnternet bağlantınızı kontrol edin.';
+
+  @override
+  String get routeSummaryErrorGeneric =>
+      'Rota analizi tamamlanamadı. Lütfen tekrar deneyin.';
+
+  @override
+  String get routeSummaryHazardsOfflineNote =>
+      'Tehlike sunucusuna ulaşılamadığı için rota üzerindeki tehlikeler eksik olabilir.';
+
+  @override
+  String get routeSummarySafetyNotice =>
+      'Sürüş güvenliği: Rota özetini yalnızca araç dururken kontrol edin.';
+
+  @override
+  String get routeSummaryPrivacyNotice =>
+      'Gizlilik: Başlangıç, varış ve rota bilgisi yalnızca bellekte (RAM) işlenir; cihaza veya sunucuya asla kaydedilmez.';
 }
