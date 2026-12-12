@@ -119,4 +119,82 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get manualReportFailedMessage =>
       'Could not save report. Please try again.';
+
+  @override
+  String get detectionChipOff => 'Auto Detect: Off';
+
+  @override
+  String get detectionChipActive => 'Auto Detect: Active';
+
+  @override
+  String get detectionChipPaused => 'Auto Detect: Paused';
+
+  @override
+  String get detectionChipUnsupported => 'Auto Detect: Unsupported';
+
+  @override
+  String get detectionChipTooltip =>
+      'Toggle automatic pothole and speed bump detection';
+
+  @override
+  String get detectionRationaleTitle => 'Automatic Detection';
+
+  @override
+  String get detectionRationaleIntro =>
+      'YolGöz can automatically detect potholes and speed bumps using phone sensors while you drive.';
+
+  @override
+  String get detectionRationaleDrivingOnly =>
+      'Only runs while driving (≥ 15 km/h); pauses when stationary to save battery.';
+
+  @override
+  String get detectionRationaleNoRouteHistory =>
+      'No route history or personal data is ever stored; only detected hazard points are shared.';
+
+  @override
+  String get detectionRationaleNotification =>
+      'A persistent notification is shown while active for transparency.';
+
+  @override
+  String get detectionRationaleEnable => 'Enable';
+
+  @override
+  String get detectionRationaleNotNow => 'Not Now';
+
+  @override
+  String get detectionPermissionDeniedMessage =>
+      'Location permission is required for automatic detection. You can continue using manual reporting.';
+
+  @override
+  String get detectionNotificationDeniedMessage =>
+      'Notification permission is required for automatic detection. You can continue using manual reporting.';
+
+  @override
+  String get detectionStartFailedMessage =>
+      'Could not start automatic detection. Please try again.';
+
+  @override
+  String get detectionNotificationTitle => 'YolGöz Auto Detection';
+
+  @override
+  String get detectionNotificationText =>
+      'Detecting potholes and speed bumps while driving';
+
+  @override
+  String get detectionNotificationChannelName => 'YolGöz Auto Detection';
+
+  @override
+  String get fieldTestRecordStart => 'Record';
+
+  @override
+  String get fieldTestRecordStop => 'Stop Rec';
+
+  @override
+  String get fieldTestRecordTooltip =>
+      'Debug field-test recorder (no coordinates)';
+
+  @override
+  String fieldTestSavedMessage(int count) {
+    return 'Field test saved ($count samples)';
+  }
 }

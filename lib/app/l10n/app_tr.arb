@@ -39,5 +39,34 @@
   "manualReportUndoneMessage": "Bildirim geri alındı",
   "manualReportLocationRequiredHint": "Bildirim için konum gerekli. İzin vermek için dokunun.",
   "manualReportThrottledMessage": "Aynı tehlike 10 saniye içinde tekrar bildirilemez.",
-  "manualReportFailedMessage": "Bildirim kaydedilemedi. Tekrar deneyin."
+  "manualReportFailedMessage": "Bildirim kaydedilemedi. Tekrar deneyin.",
+  "detectionChipOff": "Oto Algılama: Kapalı",
+  "detectionChipActive": "Oto Algılama: Aktif",
+  "detectionChipPaused": "Oto Algılama: Beklemede",
+  "detectionChipUnsupported": "Oto Algılama: Desteklenmiyor",
+  "detectionChipTooltip": "Otomatik çukur ve tümsek algılamayı aç veya kapat",
+  "detectionRationaleTitle": "Otomatik Algılama",
+  "detectionRationaleIntro": "YolGöz, sürüş sırasında telefon sensörleriyle çukur ve tümsekleri otomatik olarak algılayabilir.",
+  "detectionRationaleDrivingOnly": "Yalnızca sürüş sırasında (≥ 15 km/s) çalışır; araç durduğunda pil tasarrufu için beklemeye geçer.",
+  "detectionRationaleNoRouteHistory": "Rota geçmişi veya kişisel veri asla kaydedilmez; yalnızca algılanan tehlike noktaları paylaşılır.",
+  "detectionRationaleNotification": "Aktif olduğu sürece şeffaflık için kalıcı bir bildirim gösterilir.",
+  "detectionRationaleEnable": "Etkinleştir",
+  "detectionRationaleNotNow": "Şimdi Değil",
+  "detectionPermissionDeniedMessage": "Otomatik algılama için konum izni gerekli. Manuel bildirim kullanmaya devam edebilirsiniz.",
+  "detectionNotificationDeniedMessage": "Otomatik algılama için bildirim izni gerekli. Manuel bildirim kullanmaya devam edebilirsiniz.",
+  "detectionStartFailedMessage": "Otomatik algılama başlatılamadı. Tekrar deneyin.",
+  "detectionNotificationTitle": "YolGöz Otomatik Algılama",
+  "detectionNotificationText": "Sürüş sırasında çukur ve tümsekler algılanıyor",
+  "detectionNotificationChannelName": "YolGöz Otomatik Algılama",
+  "fieldTestRecordStart": "Kayıt",
+  "fieldTestRecordStop": "Kaydı Durdur",
+  "fieldTestRecordTooltip": "Hata ayıklama saha testi kaydı (konumsuz)",
+  "fieldTestSavedMessage": "Saha testi kaydedildi ({count} örnek)",
+  "@fieldTestSavedMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
