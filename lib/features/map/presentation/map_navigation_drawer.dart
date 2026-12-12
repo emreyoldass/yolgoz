@@ -10,6 +10,7 @@ import 'package:yolgoz/app/theme/theme_mode_provider.dart';
 import 'package:yolgoz/features/detection/domain/detection_status.dart';
 import 'package:yolgoz/features/detection/presentation/detection_toggle_chip.dart';
 import 'package:yolgoz/features/detection/presentation/detection_ui_providers.dart';
+import 'package:yolgoz/features/hazards/presentation/road_quality_summary_sheet.dart';
 import 'package:yolgoz/features/report/data/report_providers.dart';
 import 'package:yolgoz/features/report/data/report_sync_service.dart';
 
@@ -32,6 +33,9 @@ class MapNavigationDrawer extends ConsumerWidget {
 
   /// Widget key for the "Sync now" action button inside the drawer.
   static const Key syncNowButtonKey = Key('drawer_sync_now_button');
+
+  /// Widget key for the Area Road Quality summary item.
+  static const Key roadQualityItemKey = Key('drawer_road_quality_item');
 
   /// Widget key for the Settings & KVKK navigation item.
   static const Key settingsItemKey = Key('drawer_settings_item');
@@ -152,6 +156,7 @@ class MapNavigationDrawer extends ConsumerWidget {
             ListTile(
               key: mapItemKey,
               dense: true,
+              visualDensity: VisualDensity.compact,
               selected: true,
               leading: const Icon(Icons.map_outlined),
               title: Text(l10n.drawerMapTitle),
@@ -160,6 +165,7 @@ class MapNavigationDrawer extends ConsumerWidget {
             ListTile(
               key: detectionItemKey,
               dense: true,
+              visualDensity: VisualDensity.compact,
               enabled: canToggleDetection,
               leading: detectionState.isBusy
                   ? const SizedBox(
@@ -187,6 +193,7 @@ class MapNavigationDrawer extends ConsumerWidget {
             ListTile(
               key: reportQueueItemKey,
               dense: true,
+              visualDensity: VisualDensity.compact,
               leading: const Icon(Icons.cloud_upload_outlined),
               title: Text(l10n.drawerReportQueueTitle),
               subtitle: Text(
@@ -221,6 +228,18 @@ class MapNavigationDrawer extends ConsumerWidget {
                   ),
                 ),
               ),
+            ),
+            ListTile(
+              key: roadQualityItemKey,
+              dense: true,
+              visualDensity: VisualDensity.compact,
+              leading: const Icon(Icons.insights_outlined),
+              title: Text(l10n.drawerRoadQualityTitle),
+              onTap: () {
+                final BuildContext hostContext = Scaffold.of(context).context;
+                Navigator.of(context).pop();
+                unawaited(showRoadQualitySummarySheet(hostContext));
+              },
             ),
             const Divider(indent: 16, endIndent: 16, height: 8),
             _DrawerSectionHeader(title: l10n.drawerSectionApp),

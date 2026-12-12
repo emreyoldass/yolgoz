@@ -441,4 +441,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapPinReportCancel => 'Cancel';
+
+  @override
+  String get drawerRoadQualityTitle => 'Area Road Quality';
+
+  @override
+  String get roadQualitySheetTitle => 'Area Road Quality';
+
+  @override
+  String get roadQualitySheetSubtitle =>
+      'Based on hazards in the visible map area';
+
+  @override
+  String get roadQualityScoreLabel => 'Road Quality Score';
+
+  @override
+  String roadQualityScoreOutOf(int score) {
+    return '$score / 100';
+  }
+
+  @override
+  String get roadQualityGradeGood => 'Good';
+
+  @override
+  String get roadQualityGradeFair => 'Fair';
+
+  @override
+  String get roadQualityGradePoor => 'Poor';
+
+  @override
+  String get roadQualityMetricPotholes => 'Potholes';
+
+  @override
+  String get roadQualityMetricBumps => 'Speed Bumps';
+
+  @override
+  String get roadQualityMetricConfirmed => 'Confirmed';
+
+  @override
+  String get roadQualityMetricUnconfirmed => 'Pending';
+
+  @override
+  String get roadQualityMetricSevere => 'Severe';
+
+  @override
+  String get roadQualityMetricTotal => 'Total';
+
+  @override
+  String get roadQualityEmptyTitle => 'No hazards in this area';
+
+  @override
+  String get roadQualityEmptyMessage =>
+      'No potholes or speed bumps are currently loaded in the visible map area. Zoom in or pan the map to inspect another area.';
+
+  @override
+  String get roadQualityAnonymousNote =>
+      'Calculated locally from anonymous hazards in view; no route or personal data is stored.';
 }

@@ -187,5 +187,29 @@
   "settingsMapAttribution": "Harita verisi: © OpenStreetMap katkıda bulunanları · OpenFreeMap",
   "mapPinReportTitle": "Seçilen noktada ne var?",
   "mapPinReportSubtitle": "Uzun basarak seçtiğiniz noktaya bildirim ekleyin.",
-  "mapPinReportCancel": "Vazgeç"
+  "mapPinReportCancel": "Vazgeç",
+  "drawerRoadQualityTitle": "Bölge Yol Kalitesi",
+  "roadQualitySheetTitle": "Bölge Yol Kalitesi",
+  "roadQualitySheetSubtitle": "Görünür harita alanındaki tehlikelere göre",
+  "roadQualityScoreLabel": "Yol Kalite Puanı",
+  "roadQualityScoreOutOf": "{score} / 100",
+  "@roadQualityScoreOutOf": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "roadQualityGradeGood": "İyi",
+  "roadQualityGradeFair": "Orta",
+  "roadQualityGradePoor": "Bozuk",
+  "roadQualityMetricPotholes": "Çukur",
+  "roadQualityMetricBumps": "Tümsek",
+  "roadQualityMetricConfirmed": "Onaylı",
+  "roadQualityMetricUnconfirmed": "Onay bekleyen",
+  "roadQualityMetricSevere": "Derin",
+  "roadQualityMetricTotal": "Toplam",
+  "roadQualityEmptyTitle": "Bu alanda kayıtlı tehlike yok",
+  "roadQualityEmptyMessage": "Görünür harita alanında henüz çukur veya tümsek kaydı bulunmuyor. Haritayı yakınlaştırıp kaydırarak diğer bölgeleri inceleyebilirsiniz.",
+  "roadQualityAnonymousNote": "Yalnızca görünür alandaki anonim tehlike kayıtlarından hesaplanır; rota veya kişisel veri tutulmaz."
 }
