@@ -19,4 +19,12 @@ final class MapConstants {
   /// Free, API-keyless OpenFreeMap Liberty vector tile style URL.
   static const String openFreeMapStyleUrl =
       'https://tiles.openfreemap.org/styles/liberty';
+
+  /// Free, API-keyless CARTO Dark Matter vector tile style URL for night driving.
+  static const String darkMapStyleUrl =
+      'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
+
+  /// Returns the map style URL matching the active theme brightness.
+  static String styleUrlForBrightness(bool isDark) =>
+      isDark ? darkMapStyleUrl : openFreeMapStyleUrl;
 }

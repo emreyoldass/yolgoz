@@ -116,6 +116,19 @@ final class MapLibreViewportController implements MapViewportController {
     await _syncSymbols();
   }
 
+  /// Switches the active MapLibre style without recreating the map view.
+  Future<void> setStyle(String styleUrl) async {
+    if (_isDisposed || _controller.isDisposed) {
+      return;
+    }
+    _styleLoaded = false;
+    try {
+      await _controller.setStyle(styleUrl);
+    } on PlatformException {
+      // Style reloads or map teardown can interrupt platform calls safely.
+    }
+  }
+
   /// Must be called whenever the MapLibre style finishes loading.
   Future<void> handleStyleLoaded() async {
     if (_isDisposed || _controller.isDisposed) {
@@ -333,6 +346,12 @@ class _MapLibreMapHostState extends State<_MapLibreMapHost> {
   void didUpdateWidget(_MapLibreMapHost oldWidget) {
     super.didUpdateWidget(oldWidget);
     _viewportController?.onHazardTapped = widget.config.onHazardTapped;
+    if (oldWidget.config.styleUrl != widget.config.styleUrl) {
+      final MapLibreViewportController? viewport = _viewportController;
+      if (viewport != null) {
+        unawaited(viewport.setStyle(widget.config.styleUrl));
+      }
+    }
   }
 
   @override

@@ -143,6 +143,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
+    final bool isDark = theme.brightness == Brightness.dark;
     final MapViewState state = ref.watch(mapControllerProvider);
     final HazardsViewState hazardsState = ref.watch(hazardsControllerProvider);
     final MapViewBuilder mapViewBuilder = ref.watch(mapViewBuilderProvider);
@@ -211,7 +212,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
               MapViewConfig(
                 initialTarget: MapConstants.turkiyeCenter,
                 initialZoom: MapConstants.turkiyeDefaultZoom,
-                styleUrl: MapConstants.openFreeMapStyleUrl,
+                styleUrl: MapConstants.styleUrlForBrightness(isDark),
                 myLocationEnabled: state.myLocationEnabled,
                 onMapCreated: _handleMapCreated,
                 onCameraIdle: _handleCameraIdle,

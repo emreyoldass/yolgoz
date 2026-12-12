@@ -4,6 +4,7 @@ import 'package:yolgoz/features/hazards/domain/hazard.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_status.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_type.dart';
 import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
+import 'package:yolgoz/features/map/domain/map_constants.dart';
 import 'package:yolgoz/features/map/presentation/map_view_builder.dart';
 
 void main() {
@@ -61,4 +62,22 @@ void main() {
     expect(bumpOptions.zIndex, 1);
     expect(bumpOptions.geometry, const LatLng(41.0090, 28.9790));
   });
+
+  test(
+    'MapConstants.styleUrlForBrightness selects light and dark style URLs',
+    () {
+      expect(
+        MapConstants.darkMapStyleUrl,
+        'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+      );
+      expect(
+        MapConstants.styleUrlForBrightness(false),
+        MapConstants.openFreeMapStyleUrl,
+      );
+      expect(
+        MapConstants.styleUrlForBrightness(true),
+        MapConstants.darkMapStyleUrl,
+      );
+    },
+  );
 }
