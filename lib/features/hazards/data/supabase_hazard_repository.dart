@@ -8,6 +8,7 @@ import 'package:yolgoz/features/hazards/domain/hazard.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_repository.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_status.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_type.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_verdict.dart';
 import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
 
 /// [HazardRepository] implementation backed by Supabase `nearby_hazards` RPC.
@@ -101,6 +102,93 @@ final class SupabaseHazardRepository implements HazardRepository {
       return HazardsFailure(
         UnexpectedFailure(
           'Unexpected error while loading nearby hazards.',
+          cause: error,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<HazardVoteResult> vote(String hazardId, HazardVerdict verdict) async {
+    final String trimmedId = hazardId.trim();
+    if (trimmedId.isEmpty) {
+      return const HazardVoteFailure(
+        ValidationFailure('Hazard ID must not be empty.'),
+      );
+    }
+
+    try {
+      final dynamic response = await _rpcClient
+          .rpc(
+            'vote_hazard',
+            params: <String, dynamic>{
+              'p_hazard_id': trimmedId,
+              'p_verdict': verdict.wireValue,
+            },
+          )
+          .timeout(timeout);
+
+      if (response == 'fixed') {
+        return const HazardVoteSuccess(null);
+      }
+      final HazardStatus? resultingStatus = _parseHazardStatus(response);
+      if (resultingStatus != null) {
+        return HazardVoteSuccess(resultingStatus);
+      }
+      return const HazardVoteFailure(
+        UnexpectedFailure('Unexpected RPC response shape for hazard vote.'),
+      );
+    } on PostgrestException catch (error) {
+      final String? code = error.code;
+      final String message = error.message;
+      if (code == '401' ||
+          code == '403' ||
+          code == '42501' ||
+          code == 'PGRST301' ||
+          (code == 'P0001' && message.contains('not_authenticated'))) {
+        return HazardVoteFailure(
+          AuthFailure('Not authorized to vote on hazards.', cause: error),
+        );
+      }
+      if (code == '22023' ||
+          code == '22P02' ||
+          code == 'P0002' ||
+          message.contains('invalid_verdict') ||
+          message.contains('hazard_not_found')) {
+        return HazardVoteFailure(
+          ValidationFailure(
+            message.isNotEmpty ? message : 'Invalid hazard vote request.',
+            cause: error,
+          ),
+        );
+      }
+      return HazardVoteFailure(
+        NetworkFailure(
+          message.isNotEmpty ? message : 'Failed to submit hazard vote.',
+          cause: error,
+        ),
+      );
+    } on SocketException catch (error) {
+      return HazardVoteFailure(
+        NetworkFailure(
+          'Network connection failed while voting on hazard.',
+          cause: error,
+        ),
+      );
+    } on TimeoutException catch (error) {
+      return HazardVoteFailure(
+        NetworkFailure('Submitting hazard vote timed out.', cause: error),
+      );
+    } on AuthRetryableFetchException catch (error) {
+      return HazardVoteFailure(
+        NetworkFailure('Unable to reach backend service.', cause: error),
+      );
+    } on AuthException catch (error) {
+      return HazardVoteFailure(AuthFailure(error.message, cause: error));
+    } catch (error) {
+      return HazardVoteFailure(
+        UnexpectedFailure(
+          'Unexpected error while voting on hazard.',
           cause: error,
         ),
       );

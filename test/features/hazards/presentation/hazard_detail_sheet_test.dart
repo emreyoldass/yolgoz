@@ -1,18 +1,66 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yolgoz/app/l10n/generated/app_localizations.dart';
+import 'package:yolgoz/core/errors/failure.dart';
+import 'package:yolgoz/core/supabase/backend_status.dart';
+import 'package:yolgoz/core/supabase/supabase_providers.dart';
 import 'package:yolgoz/features/hazards/domain/hazard.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_repository.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_status.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_type.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_verdict.dart';
 import 'package:yolgoz/features/hazards/presentation/hazard_detail_sheet.dart';
+import 'package:yolgoz/features/hazards/presentation/hazards_providers.dart';
 import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
 
-Widget _wrapSheet(Hazard hazard, Locale locale) {
-  return MaterialApp(
-    locale: locale,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(body: HazardDetailSheet(hazard: hazard)),
+class _FakeVotingHazardRepository implements HazardRepository {
+  final List<({String hazardId, HazardVerdict verdict})> voteCalls =
+      <({String hazardId, HazardVerdict verdict})>[];
+
+  HazardVoteResult nextVoteResult = const HazardVoteSuccess(
+    HazardStatus.active,
+  );
+  Completer<HazardVoteResult>? pendingVoteCompleter;
+
+  @override
+  Future<HazardsResult> nearby(LatLngPoint center, double radiusM) async {
+    return const HazardsSuccess(<Hazard>[]);
+  }
+
+  @override
+  Future<HazardVoteResult> vote(String hazardId, HazardVerdict verdict) async {
+    voteCalls.add((hazardId: hazardId, verdict: verdict));
+    final Completer<HazardVoteResult>? completer = pendingVoteCompleter;
+    if (completer != null) {
+      pendingVoteCompleter = null;
+      return completer.future;
+    }
+    return nextVoteResult;
+  }
+}
+
+Widget _wrapSheet(
+  Hazard hazard,
+  Locale locale, {
+  BackendStatus backendStatus = BackendStatus.available,
+  HazardRepository? repository,
+}) {
+  return ProviderScope(
+    overrides: [
+      backendStatusProvider.overrideWithValue(backendStatus),
+      hazardRepositoryProvider.overrideWithValue(
+        repository ?? _FakeVotingHazardRepository(),
+      ),
+    ],
+    child: MaterialApp(
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: HazardDetailSheet(hazard: hazard)),
+    ),
   );
 }
 
@@ -149,6 +197,219 @@ void main() {
         expect(find.text('Possibly fixed'), findsOneWidget);
         expect(
           find.text('This hazard has not been re-confirmed recently.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'submits still_there vote, disables buttons while submitting, updates status, and shows TR feedback',
+      (WidgetTester tester) async {
+        const Hazard hazard = Hazard(
+          id: 'h-vote-1',
+          type: HazardType.pothole,
+          position: point,
+          confidence: 0.7,
+          status: HazardStatus.possiblyFixed,
+          uniqueDevices: 5,
+        );
+        final Completer<HazardVoteResult> completer =
+            Completer<HazardVoteResult>();
+        final _FakeVotingHazardRepository repo = _FakeVotingHazardRepository()
+          ..pendingVoteCompleter = completer;
+
+        await tester.pumpWidget(
+          _wrapSheet(hazard, const Locale('tr'), repository: repo),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Bu tehlike hâlâ orada mı?'), findsOneWidget);
+        expect(find.text('Hâlâ orada'), findsOneWidget);
+        expect(find.text('Onarıldı'), findsOneWidget);
+
+        await tester.tap(
+          find.byKey(const Key('hazard_vote_still_there_button')),
+        );
+        await tester.pump();
+
+        // While submitting, both buttons are disabled.
+        final ButtonStyleButton stillBtnSubmitting = tester
+            .widget<ButtonStyleButton>(
+              find.byKey(const Key('hazard_vote_still_there_button')),
+            );
+        final ButtonStyleButton fixedBtnSubmitting = tester
+            .widget<ButtonStyleButton>(
+              find.byKey(const Key('hazard_vote_fixed_button')),
+            );
+        expect(stillBtnSubmitting.onPressed, isNull);
+        expect(fixedBtnSubmitting.onPressed, isNull);
+
+        completer.complete(const HazardVoteSuccess(HazardStatus.active));
+        await tester.pumpAndSettle();
+
+        expect(repo.voteCalls, hasLength(1));
+        expect(repo.voteCalls.single.hazardId, 'h-vote-1');
+        expect(repo.voteCalls.single.verdict, HazardVerdict.stillThere);
+        expect(find.text('Onaylı (Aktif)'), findsOneWidget);
+        expect(
+          find.byKey(const Key('hazard_vote_feedback_banner')),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Teşekkürler, tehlikenin hâlâ orada olduğu kaydedildi.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'submits fixed vote in EN and shows both pending-repair and marked-fixed feedback',
+      (WidgetTester tester) async {
+        const Hazard hazard = Hazard(
+          id: 'h-vote-2',
+          type: HazardType.bump,
+          position: point,
+          confidence: 0.9,
+          status: HazardStatus.active,
+          uniqueDevices: 6,
+        );
+        final _FakeVotingHazardRepository repo = _FakeVotingHazardRepository()
+          ..nextVoteResult = const HazardVoteSuccess(HazardStatus.active);
+
+        await tester.pumpWidget(
+          _wrapSheet(hazard, const Locale('en'), repository: repo),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Is this hazard still there?'), findsOneWidget);
+        expect(find.text('Still there'), findsOneWidget);
+        expect(find.text('Fixed'), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('hazard_vote_fixed_button')));
+        await tester.pumpAndSettle();
+
+        expect(repo.voteCalls, hasLength(1));
+        expect(repo.voteCalls.single.verdict, HazardVerdict.fixed);
+        expect(
+          find.text('Thanks, your repair report has been saved.'),
+          findsOneWidget,
+        );
+
+        // Next fixed vote transitions hazard to fixed (null resulting status).
+        repo.nextVoteResult = const HazardVoteSuccess(null);
+        await tester.tap(find.byKey(const Key('hazard_vote_fixed_button')));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Thanks, this hazard has been marked as fixed.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'disables voting buttons and shows offline hint in TR and EN when backend is unavailable',
+      (WidgetTester tester) async {
+        const Hazard hazard = Hazard(
+          id: 'h-offline',
+          type: HazardType.pothole,
+          position: point,
+          confidence: 0.8,
+          status: HazardStatus.active,
+          uniqueDevices: 5,
+        );
+        final _FakeVotingHazardRepository repo = _FakeVotingHazardRepository();
+
+        await tester.pumpWidget(
+          _wrapSheet(
+            hazard,
+            const Locale('tr'),
+            backendStatus: BackendStatus.unavailable,
+            repository: repo,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final ButtonStyleButton stillBtn = tester.widget<ButtonStyleButton>(
+          find.byKey(const Key('hazard_vote_still_there_button')),
+        );
+        final ButtonStyleButton fixedBtn = tester.widget<ButtonStyleButton>(
+          find.byKey(const Key('hazard_vote_fixed_button')),
+        );
+        expect(stillBtn.onPressed, isNull);
+        expect(fixedBtn.onPressed, isNull);
+        expect(find.text('Çevrimdışı modda oylama yapılamaz.'), findsOneWidget);
+        expect(repo.voteCalls, isEmpty);
+
+        await tester.pumpWidget(
+          _wrapSheet(
+            hazard,
+            const Locale('en'),
+            backendStatus: BackendStatus.unavailable,
+            repository: repo,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Voting is unavailable while offline.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'shows non-blocking inline error feedback on network and auth failures without dialogs',
+      (WidgetTester tester) async {
+        const Hazard hazard = Hazard(
+          id: 'h-err',
+          type: HazardType.pothole,
+          position: point,
+          confidence: 0.8,
+          status: HazardStatus.active,
+          uniqueDevices: 5,
+        );
+        final _FakeVotingHazardRepository repo = _FakeVotingHazardRepository()
+          ..nextVoteResult = const HazardVoteFailure(NetworkFailure('Timeout'));
+
+        await tester.pumpWidget(
+          _wrapSheet(hazard, const Locale('tr'), repository: repo),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const Key('hazard_vote_still_there_button')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(
+          find.text('Oyunuz kaydedilemedi. Lütfen tekrar deneyin.'),
+          findsOneWidget,
+        );
+
+        repo.nextVoteResult = const HazardVoteFailure(
+          AuthFailure('Not signed in'),
+        );
+        await tester.tap(find.byKey(const Key('hazard_vote_fixed_button')));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Oylama için oturum açılamadı. Lütfen tekrar deneyin.'),
+          findsOneWidget,
+        );
+
+        // Verify EN error strings as well.
+        await tester.pumpWidget(
+          _wrapSheet(hazard, const Locale('en'), repository: repo),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const Key('hazard_vote_fixed_button')));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Could not authenticate to vote. Please try again.'),
           findsOneWidget,
         );
       },

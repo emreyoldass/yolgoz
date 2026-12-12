@@ -95,6 +95,38 @@ class AppLocalizationsTr extends AppLocalizations {
   String get hazardSheetCloseAction => 'Kapat';
 
   @override
+  String get hazardVoteSectionLabel => 'Bu tehlike hâlâ orada mı?';
+
+  @override
+  String get hazardVoteStillThereButton => 'Hâlâ orada';
+
+  @override
+  String get hazardVoteFixedButton => 'Onarıldı';
+
+  @override
+  String get hazardVoteOfflineHint => 'Çevrimdışı modda oylama yapılamaz.';
+
+  @override
+  String get hazardVoteStillThereSuccess =>
+      'Teşekkürler, tehlikenin hâlâ orada olduğu kaydedildi.';
+
+  @override
+  String get hazardVoteFixedSuccess =>
+      'Teşekkürler, onarıldı bildiriminiz kaydedildi.';
+
+  @override
+  String get hazardVoteMarkedFixedSuccess =>
+      'Teşekkürler, tehlike onarıldı olarak işaretlendi.';
+
+  @override
+  String get hazardVoteFailedMessage =>
+      'Oyunuz kaydedilemedi. Lütfen tekrar deneyin.';
+
+  @override
+  String get hazardVoteAuthError =>
+      'Oylama için oturum açılamadı. Lütfen tekrar deneyin.';
+
+  @override
   String get reportPotholeButton => 'Çukur Bildir';
 
   @override

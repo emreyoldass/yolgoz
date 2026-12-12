@@ -12,6 +12,8 @@ import 'package:yolgoz/features/hazards/domain/geo_bounds.dart';
 import 'package:yolgoz/features/hazards/domain/hazard.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_cache.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_repository.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_status.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_verdict.dart';
 import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
 
 /// Clock source used for hazard cache expiration; overridable in tests.
@@ -170,6 +172,64 @@ final class HazardsController extends Notifier<HazardsViewState> {
     }
 
     _scheduleFetch(query);
+  }
+
+  /// Submits a community [verdict] for [hazardId], invalidating the in-memory
+  /// cache and refreshing the current viewport hazards on success.
+  Future<HazardVoteResult> voteHazard(
+    String hazardId,
+    HazardVerdict verdict,
+  ) async {
+    if (!state.isBackendAvailable) {
+      return const HazardVoteFailure(
+        BackendUnavailableFailure('Supabase backend is unavailable.'),
+      );
+    }
+
+    final HazardVoteResult result = await _repository.vote(hazardId, verdict);
+    if (!ref.mounted) {
+      return result;
+    }
+
+    if (result is HazardVoteSuccess) {
+      _cache.clear();
+      _debounceTimer?.cancel();
+      _debounceTimer = null;
+
+      if (result.isFixed) {
+        final List<Hazard> remaining = state.hazards
+            .where((Hazard h) => h.id != hazardId)
+            .toList(growable: false);
+        state = state.copyWith(hazards: remaining);
+      } else if (result.resultingStatus != null) {
+        final HazardStatus nextStatus = result.resultingStatus!;
+        final List<Hazard> updated = state.hazards
+            .map((Hazard h) {
+              if (h.id != hazardId || h.status == nextStatus) {
+                return h;
+              }
+              return Hazard(
+                id: h.id,
+                type: h.type,
+                position: h.position,
+                confidence: h.confidence,
+                status: nextStatus,
+                uniqueDevices: h.uniqueDevices,
+              );
+            })
+            .toList(growable: false);
+        state = state.copyWith(hazards: updated);
+      }
+
+      final _ViewportQuery? lastQuery = _lastQuery;
+      if (lastQuery != null &&
+          lastQuery.zoom.isFinite &&
+          lastQuery.zoom >= HazardQueryConstants.minFetchZoom) {
+        unawaited(_executeFetch(lastQuery));
+      }
+    }
+
+    return result;
   }
 
   void _scheduleFetch(_ViewportQuery query) {

@@ -10,15 +10,21 @@ import 'package:yolgoz/features/hazards/domain/hazard.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_repository.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_status.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_type.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_verdict.dart';
 import 'package:yolgoz/features/hazards/presentation/hazards_providers.dart';
 import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
 
 class _RecordingHazardRepository implements HazardRepository {
   final List<({LatLngPoint center, double radiusM})> calls =
       <({LatLngPoint center, double radiusM})>[];
+  final List<({String hazardId, HazardVerdict verdict})> voteCalls =
+      <({String hazardId, HazardVerdict verdict})>[];
 
   HazardsResult nextResult = const HazardsSuccess(<Hazard>[]);
   Completer<HazardsResult>? pendingCompleter;
+  HazardVoteResult nextVoteResult = const HazardVoteSuccess(
+    HazardStatus.active,
+  );
 
   @override
   Future<HazardsResult> nearby(LatLngPoint center, double radiusM) async {
@@ -29,6 +35,12 @@ class _RecordingHazardRepository implements HazardRepository {
       return completer.future;
     }
     return nextResult;
+  }
+
+  @override
+  Future<HazardVoteResult> vote(String hazardId, HazardVerdict verdict) async {
+    voteCalls.add((hazardId: hazardId, verdict: verdict));
+    return nextVoteResult;
   }
 }
 
@@ -315,4 +327,125 @@ void main() {
       expect(container.read(hazardsControllerProvider).lastFailure, isNull);
     },
   );
+
+  test('voteHazard invalidates cache, updates status or removes fixed hazard, and refreshes viewport', () async {
+    const Hazard possiblyFixedHazard = Hazard(
+      id: 'h-1',
+      type: HazardType.pothole,
+      position: istanbul,
+      confidence: 0.8,
+      status: HazardStatus.possiblyFixed,
+    );
+    final DateTime now = DateTime.utc(2026, 12, 9, 12, 0, 0);
+    final _RecordingHazardRepository repo = _RecordingHazardRepository()
+      ..nextResult = const HazardsSuccess(<Hazard>[possiblyFixedHazard]);
+
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        backendStatusProvider.overrideWithValue(BackendStatus.available),
+        hazardRepositoryProvider.overrideWithValue(repo),
+        hazardsClockProvider.overrideWithValue(() => now),
+        hazardsDebounceDurationProvider.overrideWithValue(
+          const Duration(milliseconds: 15),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final HazardsController controller = container.read(
+      hazardsControllerProvider.notifier,
+    );
+
+    // Populate cache with initial fetch.
+    controller.onViewportIdle(
+      center: istanbul,
+      zoom: 15.0,
+      bounds: istanbulBounds,
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    expect(repo.calls, hasLength(1));
+
+    // Vote still_there -> returns active, invalidates cache, refreshes viewport.
+    repo.nextVoteResult = const HazardVoteSuccess(HazardStatus.active);
+    repo.nextResult = const HazardsSuccess(<Hazard>[pothole]);
+    final HazardVoteResult stillThereResult = await controller.voteHazard(
+      'h-1',
+      HazardVerdict.stillThere,
+    );
+    expect(stillThereResult, isA<HazardVoteSuccess>());
+    expect(repo.voteCalls, hasLength(1));
+    expect(repo.voteCalls.single.verdict, HazardVerdict.stillThere);
+    expect(
+      container.read(hazardsControllerProvider).hazards.single.status,
+      HazardStatus.active,
+    );
+
+    await Future<void>.delayed(Duration.zero);
+    expect(repo.calls, hasLength(2));
+
+    // Vote fixed -> returns null (fixed), removes hazard from state, refreshes viewport.
+    repo.nextVoteResult = const HazardVoteSuccess(null);
+    repo.nextResult = const HazardsSuccess(<Hazard>[]);
+    final HazardVoteResult fixedResult = await controller.voteHazard(
+      'h-1',
+      HazardVerdict.fixed,
+    );
+    expect(fixedResult, isA<HazardVoteSuccess>());
+    expect((fixedResult as HazardVoteSuccess).isFixed, isTrue);
+    expect(container.read(hazardsControllerProvider).hazards, isEmpty);
+
+    await Future<void>.delayed(Duration.zero);
+    expect(repo.calls, hasLength(3));
+  });
+
+  test('voteHazard returns BackendUnavailableFailure when offline and preserves cache on error', () async {
+    final _RecordingHazardRepository repo = _RecordingHazardRepository()
+      ..nextResult = const HazardsSuccess(<Hazard>[pothole])
+      ..nextVoteResult = const HazardVoteFailure(NetworkFailure('Offline'));
+
+    final ProviderContainer offlineContainer = ProviderContainer(
+      overrides: [
+        backendStatusProvider.overrideWithValue(BackendStatus.unavailable),
+        hazardRepositoryProvider.overrideWithValue(repo),
+      ],
+    );
+    addTearDown(offlineContainer.dispose);
+
+    final HazardVoteResult offlineResult = await offlineContainer
+        .read(hazardsControllerProvider.notifier)
+        .voteHazard('h-1', HazardVerdict.stillThere);
+    expect(offlineResult.failureOrNull, isA<BackendUnavailableFailure>());
+    expect(repo.voteCalls, isEmpty);
+
+    final ProviderContainer onlineContainer = ProviderContainer(
+      overrides: [
+        backendStatusProvider.overrideWithValue(BackendStatus.available),
+        hazardRepositoryProvider.overrideWithValue(repo),
+        hazardsDebounceDurationProvider.overrideWithValue(
+          const Duration(milliseconds: 15),
+        ),
+      ],
+    );
+    addTearDown(onlineContainer.dispose);
+
+    final HazardsController controller = onlineContainer.read(
+      hazardsControllerProvider.notifier,
+    );
+    controller.onViewportIdle(
+      center: istanbul,
+      zoom: 15.0,
+      bounds: istanbulBounds,
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    expect(repo.calls, hasLength(1));
+
+    final HazardVoteResult failResult = await controller.voteHazard(
+      'h-1',
+      HazardVerdict.fixed,
+    );
+    expect(failResult.failureOrNull, isA<NetworkFailure>());
+    await Future<void>.delayed(Duration.zero);
+    // Cache was NOT invalidated and no extra refresh occurred.
+    expect(repo.calls, hasLength(1));
+  });
 }

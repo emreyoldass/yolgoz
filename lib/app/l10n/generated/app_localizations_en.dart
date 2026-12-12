@@ -95,6 +95,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hazardSheetCloseAction => 'Close';
 
   @override
+  String get hazardVoteSectionLabel => 'Is this hazard still there?';
+
+  @override
+  String get hazardVoteStillThereButton => 'Still there';
+
+  @override
+  String get hazardVoteFixedButton => 'Fixed';
+
+  @override
+  String get hazardVoteOfflineHint => 'Voting is unavailable while offline.';
+
+  @override
+  String get hazardVoteStillThereSuccess =>
+      'Thanks, confirmed that the hazard is still there.';
+
+  @override
+  String get hazardVoteFixedSuccess =>
+      'Thanks, your repair report has been saved.';
+
+  @override
+  String get hazardVoteMarkedFixedSuccess =>
+      'Thanks, this hazard has been marked as fixed.';
+
+  @override
+  String get hazardVoteFailedMessage =>
+      'Could not save your vote. Please try again.';
+
+  @override
+  String get hazardVoteAuthError =>
+      'Could not authenticate to vote. Please try again.';
+
+  @override
   String get reportPotholeButton => 'Report Pothole';
 
   @override

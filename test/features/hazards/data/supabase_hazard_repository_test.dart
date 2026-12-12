@@ -11,6 +11,7 @@ import 'package:yolgoz/features/hazards/domain/hazard.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_repository.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_status.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_type.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_verdict.dart';
 import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
 
 class _FakeHazardRpcClient implements HazardRpcClient {
@@ -311,6 +312,151 @@ void main() {
 
       expect(result, isA<HazardsFailure>());
       expect(result.failureOrNull, isA<BackendUnavailableFailure>());
+
+      final HazardVoteResult voteResult = await unavailable.vote(
+        '11111111-1111-1111-1111-111111111111',
+        HazardVerdict.stillThere,
+      );
+      expect(voteResult, isA<HazardVoteFailure>());
+      expect(voteResult.failureOrNull, isA<BackendUnavailableFailure>());
     },
   );
+
+  group('vote', () {
+    const String hazardId = '11111111-1111-1111-1111-111111111111';
+
+    test(
+      'calls vote_hazard RPC with p_hazard_id and p_verdict and maps statuses',
+      () async {
+        fakeRpc.nextResponse = 'active';
+        final HazardVoteResult activeRes = await repository.vote(
+          hazardId,
+          HazardVerdict.stillThere,
+        );
+        expect(fakeRpc.lastFn, 'vote_hazard');
+        expect(fakeRpc.lastParams, <String, dynamic>{
+          'p_hazard_id': hazardId,
+          'p_verdict': 'still_there',
+        });
+        expect(activeRes, isA<HazardVoteSuccess>());
+        expect(activeRes.resultingStatusOrNull, HazardStatus.active);
+        expect((activeRes as HazardVoteSuccess).isFixed, isFalse);
+
+        fakeRpc.nextResponse = 'unconfirmed';
+        final HazardVoteResult unconfirmedRes = await repository.vote(
+          hazardId,
+          HazardVerdict.stillThere,
+        );
+        expect(unconfirmedRes.resultingStatusOrNull, HazardStatus.unconfirmed);
+
+        fakeRpc.nextResponse = 'possibly_fixed';
+        final HazardVoteResult possiblyFixedRes = await repository.vote(
+          hazardId,
+          HazardVerdict.fixed,
+        );
+        expect(fakeRpc.lastParams, <String, dynamic>{
+          'p_hazard_id': hazardId,
+          'p_verdict': 'fixed',
+        });
+        expect(
+          possiblyFixedRes.resultingStatusOrNull,
+          HazardStatus.possiblyFixed,
+        );
+
+        fakeRpc.nextResponse = 'fixed';
+        final HazardVoteResult fixedRes = await repository.vote(
+          hazardId,
+          HazardVerdict.fixed,
+        );
+        expect(fixedRes, isA<HazardVoteSuccess>());
+        expect(fixedRes.resultingStatusOrNull, isNull);
+        expect((fixedRes as HazardVoteSuccess).isFixed, isTrue);
+      },
+    );
+
+    test('validates non-empty hazardId before calling RPC', () async {
+      final HazardVoteResult result = await repository.vote(
+        '   ',
+        HazardVerdict.stillThere,
+      );
+      expect(result, isA<HazardVoteFailure>());
+      expect(result.failureOrNull, isA<ValidationFailure>());
+      expect(fakeRpc.callCount, 0);
+    });
+
+    test('returns UnexpectedFailure on unknown RPC vote payload', () async {
+      fakeRpc.nextResponse = 'unknown_status';
+      final HazardVoteResult result = await repository.vote(
+        hazardId,
+        HazardVerdict.stillThere,
+      );
+      expect(result, isA<HazardVoteFailure>());
+      expect(result.failureOrNull, isA<UnexpectedFailure>());
+    });
+
+    test('maps vote RPC exceptions to typed Failures', () async {
+      fakeRpc.nextError = const PostgrestException(
+        message: 'not_authenticated',
+        code: 'P0001',
+      );
+      expect(
+        (await repository.vote(
+          hazardId,
+          HazardVerdict.stillThere,
+        )).failureOrNull,
+        isA<AuthFailure>(),
+      );
+
+      fakeRpc.nextError = const PostgrestException(
+        message: 'hazard_not_found',
+        code: 'P0002',
+      );
+      expect(
+        (await repository.vote(hazardId, HazardVerdict.fixed)).failureOrNull,
+        isA<ValidationFailure>(),
+      );
+
+      fakeRpc.nextError = const PostgrestException(
+        message: 'invalid_verdict',
+        code: '22023',
+      );
+      expect(
+        (await repository.vote(hazardId, HazardVerdict.fixed)).failureOrNull,
+        isA<ValidationFailure>(),
+      );
+
+      fakeRpc.nextError = const PostgrestException(
+        message: 'Internal error',
+        code: '500',
+      );
+      expect(
+        (await repository.vote(hazardId, HazardVerdict.fixed)).failureOrNull,
+        isA<NetworkFailure>(),
+      );
+
+      fakeRpc.nextError = const SocketException('Offline');
+      expect(
+        (await repository.vote(hazardId, HazardVerdict.fixed)).failureOrNull,
+        isA<NetworkFailure>(),
+      );
+
+      fakeRpc.nextError = TimeoutException('Timeout');
+      expect(
+        (await repository.vote(hazardId, HazardVerdict.fixed)).failureOrNull,
+        isA<NetworkFailure>(),
+      );
+
+      fakeRpc.nextError = const AuthException('Expired session');
+      expect(
+        (await repository.vote(hazardId, HazardVerdict.fixed)).failureOrNull,
+        isA<AuthFailure>(),
+      );
+
+      fakeRpc.nextError = StateError('unexpected');
+      expect(
+        (await repository.vote(hazardId, HazardVerdict.fixed)).failureOrNull,
+        isA<UnexpectedFailure>(),
+      );
+    });
+  });
 }
