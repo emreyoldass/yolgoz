@@ -11,3 +11,4 @@
 | 2026-12-09 | Server rate limit: 30 reports/device/hour + 60 s same-spot dedupe | Protects free-tier quota and data quality (T-003) |
 | 2026-12-09 | Retention: reports 180 days; hazards unseen 90 days become `possibly_fixed` | Free-tier storage + data freshness (T-003) |
 | 2026-12-09 | Clients have no SELECT/DELETE on `reports`; delete-my-data via `delete_my_reports()` RPC | A DELETE with a WHERE clause needs SELECT and would expose other devices' rows (T-003) |
+| 2026-12-12 | 5-device confirmation rule + road-sign icons | Owner decision: hazards start as `unconfirmed` (visible but passive/dimmed) until 5 unique devices report the same spot (`unique_devices >= 5`), then become `active` with full road-sign icon (M3) |

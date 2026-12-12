@@ -15,6 +15,9 @@
   - [x] T-011 Android foreground service for background detection
   - [x] T-012 Auto-detection toggle UI, permission rationale, and field-test recorder
 - [ ] M3 Smart data: clustering, confidence, "still there?" confirmation, fixed status
+  - [ ] T-013 5-device confirmation threshold and smart-data schema (migration 0003)
+  - [ ] T-014 Road-sign hazard icons and passive-until-5-confirmations display
+  - [ ] T-015 Community confirmation UI ("Hâlâ orada" / "Onarıldı")
 - [ ] M4 Alerts & polish: proximity warning, battery tuning, KVKK notice, delete-my-data
 - [ ] M5 Release: APK on GitHub; then Play Store; then iOS via cloud CI
 
@@ -25,12 +28,18 @@
 | 2 | T-006, T-007 | All Done. |
 | 3 | T-008 | Done. |
 
-## Sprint 2 order (M2 Detection)
+## Sprint 2 order (M2 Detection — Done)
 | Wave | Cards | Owner / Worker | Notes |
 |---|---|---|---|
-| 4 | T-009 | Chief | Pure-Dart signal pipeline, thresholds config, replay-data tests. |
-| 5 | T-010 | Strong coder worker | `sensors_plus` + GPS adapters wired to `EnqueueReport`. |
-| 6 | T-011 | Strong coder worker | `flutter_foreground_task` Android foreground service. |
-| 7 | T-012 | Fast/cheap worker (UI) | Map toggle chip, permission rationale, debug field-test recorder. |
+| 4 | T-009 | Chief | Done. |
+| 5 | T-010 | Strong coder worker | Done. |
+| 6 | T-011 | Strong coder worker | Done. |
+| 7 | T-012 | Fast/cheap worker (UI) | Done. |
+
+## Sprint 3 order (M3 Smart data)
+| Wave | Cards | Owner / Worker | Notes |
+|---|---|---|---|
+| 8 | T-013, T-014 | Chief (SQL) + Strong coder worker (UI/icons) | Parallel: `0003_smart_data.sql` + triangular road-sign icons & passive/active display. |
+| 9 | T-015 | Fast/cheap worker (UI) | "Hâlâ orada" / "Onarıldı" buttons in `HazardDetailSheet`. |
 
 Merge order inside a wave: the card that adds dependencies first (`pubspec.yaml` and ARB files are shared; rebase the later branch).
