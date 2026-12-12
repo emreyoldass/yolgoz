@@ -496,6 +496,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Saha testi kaydedildi ({count} örnek)'**
   String fieldTestSavedMessage(int count);
+
+  /// No description provided for @proximityAlertPotholeAhead.
+  ///
+  /// In tr, this message translates to:
+  /// **'İleride Çukur — {distance} m'**
+  String proximityAlertPotholeAhead(int distance);
+
+  /// No description provided for @proximityAlertBumpAhead.
+  ///
+  /// In tr, this message translates to:
+  /// **'İleride Tümsek — {distance} m'**
+  String proximityAlertBumpAhead(int distance);
 }
 
 class _AppLocalizationsDelegate

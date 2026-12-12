@@ -66,5 +66,7 @@
   "fieldTestRecordStart": "Record",
   "fieldTestRecordStop": "Stop Rec",
   "fieldTestRecordTooltip": "Debug field-test recorder (no coordinates)",
-  "fieldTestSavedMessage": "Field test saved ({count} samples)"
+  "fieldTestSavedMessage": "Field test saved ({count} samples)",
+  "proximityAlertPotholeAhead": "Pothole ahead — {distance} m",
+  "proximityAlertBumpAhead": "Speed bump ahead — {distance} m"
 }

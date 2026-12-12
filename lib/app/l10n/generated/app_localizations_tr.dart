@@ -243,4 +243,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String fieldTestSavedMessage(int count) {
     return 'Saha testi kaydedildi ($count örnek)';
   }
+
+  @override
+  String proximityAlertPotholeAhead(int distance) {
+    return 'İleride Çukur — $distance m';
+  }
+
+  @override
+  String proximityAlertBumpAhead(int distance) {
+    return 'İleride Tümsek — $distance m';
+  }
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yolgoz/app/l10n/generated/app_localizations.dart';
 import 'package:yolgoz/app/locale_provider.dart';
+import 'package:yolgoz/features/alerts/presentation/proximity_alert_banner.dart';
 import 'package:yolgoz/features/detection/presentation/detection_toggle_chip.dart';
 import 'package:yolgoz/features/detection/presentation/field_test_recorder.dart';
 import 'package:yolgoz/features/hazards/domain/hazard.dart';
@@ -218,6 +219,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
+                  const ProximityAlertBanner(),
                   if (state.showDeniedBanner) ...<Widget>[
                     LocationDeniedBanner(
                       onOpenSettings: () => unawaited(
