@@ -268,6 +268,19 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sürüş sırasında yakındaki çukur ve tümsekler için uyarı al';
 
   @override
+  String get settingsVoiceAlertsTitle => 'Sesli Uyarılar';
+
+  @override
+  String get settingsVoiceAlertsSubtitle =>
+      'Yaklaşan çukur ve tümsekleri sesli olarak bildir';
+
+  @override
+  String get voiceAlertPotholeAhead => 'İleride çukur var';
+
+  @override
+  String get voiceAlertBumpAhead => 'İleride tümsek var';
+
+  @override
   String get settingsKvkkTitle => 'KVKK ve Gizlilik Bildirimi';
 
   @override

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yolgoz/app/l10n/generated/app_localizations.dart';
 import 'package:yolgoz/app/theme/theme_mode_provider.dart';
 import 'package:yolgoz/core/errors/failure.dart';
+import 'package:yolgoz/features/alerts/presentation/alerts_providers.dart';
 import 'package:yolgoz/features/settings/domain/privacy_repository.dart';
 import 'package:yolgoz/features/settings/presentation/settings_providers.dart';
 
@@ -16,6 +17,14 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
   /// Widget key for the theme mode [SegmentedButton].
   static const Key themeSelectorKey = Key('settings_theme_selector');
+
+  /// Widget key for the proximity alerts [SwitchListTile].
+  static const Key proximityAlertsSwitchKey = Key(
+    'settings_proximity_alerts_switch',
+  );
+
+  /// Widget key for the voice alerts [SwitchListTile].
+  static const Key voiceAlertsSwitchKey = Key('settings_voice_alerts_switch');
 
   @override
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
@@ -84,6 +93,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final ColorScheme colors = theme.colorScheme;
     final ThemeMode themeMode = ref.watch(themeModeProvider);
     final bool alertsEnabled = ref.watch(settingsAlertsEnabledProvider);
+    final bool voiceAlertsEnabled = ref.watch(voiceAlertsEnabledProvider);
     final DeleteMyDataState deleteState = ref.watch(
       deleteMyDataControllerProvider,
     );
@@ -161,18 +171,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             const SizedBox(height: 16),
             Card(
-              child: SwitchListTile(
-                secondary: const Icon(Icons.notifications_active_outlined),
-                title: Text(l10n.settingsProximityAlertsTitle),
-                subtitle: Text(l10n.settingsProximityAlertsSubtitle),
-                value: alertsEnabled,
-                onChanged: (bool value) {
-                  unawaited(
-                    ref
-                        .read(settingsAlertsEnabledProvider.notifier)
-                        .setEnabled(value),
-                  );
-                },
+              child: Column(
+                children: <Widget>[
+                  SwitchListTile(
+                    key: SettingsScreen.proximityAlertsSwitchKey,
+                    secondary: const Icon(Icons.notifications_active_outlined),
+                    title: Text(l10n.settingsProximityAlertsTitle),
+                    subtitle: Text(l10n.settingsProximityAlertsSubtitle),
+                    value: alertsEnabled,
+                    onChanged: (bool value) {
+                      unawaited(
+                        ref
+                            .read(settingsAlertsEnabledProvider.notifier)
+                            .setEnabled(value),
+                      );
+                    },
+                  ),
+                  const Divider(height: 1),
+                  SwitchListTile(
+                    key: SettingsScreen.voiceAlertsSwitchKey,
+                    secondary: const Icon(Icons.record_voice_over_outlined),
+                    title: Text(l10n.settingsVoiceAlertsTitle),
+                    subtitle: Text(l10n.settingsVoiceAlertsSubtitle),
+                    value: voiceAlertsEnabled,
+                    onChanged: alertsEnabled
+                        ? (bool value) {
+                            unawaited(
+                              ref
+                                  .read(voiceAlertsEnabledProvider.notifier)
+                                  .setEnabled(value),
+                            );
+                          }
+                        : null,
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 16),
