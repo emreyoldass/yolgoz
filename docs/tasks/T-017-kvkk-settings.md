@@ -1,5 +1,5 @@
 # T-017 Settings screen, KVKK privacy notice, and "Delete my data" action
-- Status: Needs review
+- Status: Done
 - Milestone: M4
 - Suggested worker: fast/cheap worker (UI + repo wiring)
 - Branch: task/T-017-kvkk-settings
@@ -68,3 +68,5 @@ Add a clean Settings & Privacy screen reachable from a gear icon in `MapScreen`'
   - Proximity alerts toggle persists the user preference in `SharedPreferences`; the proximity alerting engine itself is outside T-017 scope.
 
 ## Chief review
+- Decision: **Done** (approved for merge).
+- Checked scope (allowed files only), pure-Dart `PrivacyRepository`/`DeleteDataResult`, `SupabasePrivacyRepository` calling `rpc('delete_my_reports')` + clearing `SqfliteReportQueue.clearAll()` with typed `Failure` mapping, Material 3 `SettingsScreen` at `/settings` with proximity alerts toggle, TR/EN KVKK notice, and confirmed destructive "Verilerimi Sil" action. Rebased onto `main` after T-016 with regenerated l10n and all 203/203 tests passing.
