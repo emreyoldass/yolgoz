@@ -19,6 +19,9 @@ class ManualReportBar extends ConsumerWidget {
   /// Creates a [ManualReportBar].
   const ManualReportBar({super.key});
 
+  /// Widget key for the rounded bottom driving dock.
+  static const Key dockKey = Key('manual_report_dock');
+
   /// Widget key for the manual pothole report button.
   static const Key potholeButtonKey = Key('manual_report_pothole_button');
 
@@ -27,6 +30,11 @@ class ManualReportBar extends ConsumerWidget {
 
   /// Widget key for the disabled-state location hint.
   static const Key locationHintKey = Key('manual_report_location_hint');
+
+  static const Color _potholeButtonColor = Color(0xFFC62828);
+  static const Color _bumpButtonColor = Color(0xFFE65100);
+  static const String _potholeAssetPath = 'assets/icons/hazard_pothole.png';
+  static const String _bumpAssetPath = 'assets/icons/hazard_bump.png';
 
   Future<void> _handleDisabledTap(WidgetRef ref, bool hasPermission) async {
     final MapController mapController = ref.read(
@@ -232,44 +240,60 @@ class ManualReportBar extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
         ],
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _ManualReportButton(
-                key: potholeButtonKey,
-                icon: Icons.warning_rounded,
-                label: l10n.reportPotholeButton,
-                backgroundColor: colors.error,
-                foregroundColor: colors.onError,
-                isEnabled: isEnabled,
-                isBusy:
-                    reportState.isSubmitting &&
-                    reportState.submittingType == HazardType.pothole,
-                onTap: () => isEnabled
-                    ? unawaited(
-                        _handleReportTap(context, ref, HazardType.pothole),
-                      )
-                    : unawaited(_handleDisabledTap(ref, hasPermission)),
-              ),
+        Material(
+          key: dockKey,
+          elevation: 6,
+          color: colors.surface.withValues(alpha: 0.94),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: colors.outlineVariant),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: _ManualReportButton(
+                    key: potholeButtonKey,
+                    assetPath: _potholeAssetPath,
+                    fallbackIcon: Icons.warning_rounded,
+                    label: l10n.reportPotholeButton,
+                    backgroundColor: _potholeButtonColor,
+                    foregroundColor: Colors.white,
+                    isEnabled: isEnabled,
+                    isBusy:
+                        reportState.isSubmitting &&
+                        reportState.submittingType == HazardType.pothole,
+                    onTap: () => isEnabled
+                        ? unawaited(
+                            _handleReportTap(context, ref, HazardType.pothole),
+                          )
+                        : unawaited(_handleDisabledTap(ref, hasPermission)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _ManualReportButton(
+                    key: bumpButtonKey,
+                    assetPath: _bumpAssetPath,
+                    fallbackIcon: Icons.terrain_rounded,
+                    label: l10n.reportBumpButton,
+                    backgroundColor: _bumpButtonColor,
+                    foregroundColor: Colors.white,
+                    isEnabled: isEnabled,
+                    isBusy:
+                        reportState.isSubmitting &&
+                        reportState.submittingType == HazardType.bump,
+                    onTap: () => isEnabled
+                        ? unawaited(
+                            _handleReportTap(context, ref, HazardType.bump),
+                          )
+                        : unawaited(_handleDisabledTap(ref, hasPermission)),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _ManualReportButton(
-                key: bumpButtonKey,
-                icon: Icons.terrain_rounded,
-                label: l10n.reportBumpButton,
-                backgroundColor: colors.primary,
-                foregroundColor: colors.onPrimary,
-                isEnabled: isEnabled,
-                isBusy:
-                    reportState.isSubmitting &&
-                    reportState.submittingType == HazardType.bump,
-                onTap: () => isEnabled
-                    ? unawaited(_handleReportTap(context, ref, HazardType.bump))
-                    : unawaited(_handleDisabledTap(ref, hasPermission)),
-              ),
-            ),
-          ],
+          ),
         ),
       ],
     );
@@ -278,7 +302,8 @@ class ManualReportBar extends ConsumerWidget {
 
 class _ManualReportButton extends StatelessWidget {
   const _ManualReportButton({
-    required this.icon,
+    required this.assetPath,
+    required this.fallbackIcon,
     required this.label,
     required this.backgroundColor,
     required this.foregroundColor,
@@ -288,7 +313,8 @@ class _ManualReportButton extends StatelessWidget {
     super.key,
   });
 
-  final IconData icon;
+  final String assetPath;
+  final IconData fallbackIcon;
   final String label;
   final Color backgroundColor;
   final Color foregroundColor;
@@ -313,10 +339,10 @@ class _ManualReportButton extends StatelessWidget {
       label: label,
       child: Material(
         color: effectiveBg,
-        elevation: isEnabled ? 3 : 0,
-        borderRadius: BorderRadius.circular(16),
+        elevation: isEnabled ? 2 : 0,
+        borderRadius: BorderRadius.circular(14),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 64),
@@ -335,7 +361,22 @@ class _ManualReportButton extends StatelessWidget {
                       ),
                     )
                   else
-                    Icon(icon, size: 28, color: effectiveFg),
+                    Opacity(
+                      opacity: isEnabled ? 1.0 : 0.45,
+                      child: Image.asset(
+                        assetPath,
+                        width: 32,
+                        height: 32,
+                        errorBuilder:
+                            (BuildContext _, Object _, StackTrace? _) {
+                              return Icon(
+                                fallbackIcon,
+                                size: 28,
+                                color: effectiveFg,
+                              );
+                            },
+                      ),
+                    ),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(

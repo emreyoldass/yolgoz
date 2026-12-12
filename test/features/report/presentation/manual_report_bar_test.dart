@@ -171,7 +171,7 @@ Widget _buildMapHarness({
 
 void main() {
   testWidgets(
-    'renders two thumb-reachable buttons >= 64 dp tall with icons and localized labels',
+    'renders rounded driving dock with two >= 64 dp buttons, road-sign icons, and localized labels',
     (WidgetTester tester) async {
       final _FakeLocationRepository locationRepo = _FakeLocationRepository();
       final _FakeReportRepository reportRepo = _FakeReportRepository();
@@ -186,16 +186,37 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      final Finder dockFinder = find.byKey(ManualReportBar.dockKey);
       final Finder potholeFinder = find.byKey(ManualReportBar.potholeButtonKey);
       final Finder bumpFinder = find.byKey(ManualReportBar.bumpButtonKey);
+
+      expect(dockFinder, findsOneWidget);
+      final Material dockMaterial = tester.widget<Material>(dockFinder);
+      expect(dockMaterial.elevation, greaterThan(0));
+      expect(dockMaterial.shape, isA<RoundedRectangleBorder>());
 
       expect(potholeFinder, findsOneWidget);
       expect(bumpFinder, findsOneWidget);
       expect(find.text('Çukur Bildir'), findsOneWidget);
       expect(find.text('Tümsek Bildir'), findsOneWidget);
-      expect(find.byIcon(Icons.warning_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.terrain_rounded), findsOneWidget);
       expect(find.byKey(ManualReportBar.locationHintKey), findsNothing);
+
+      final Image potholeImage = tester.widget<Image>(
+        find.descendant(of: potholeFinder, matching: find.byType(Image)),
+      );
+      expect(
+        potholeImage.image,
+        const AssetImage('assets/icons/hazard_pothole.png'),
+      );
+      expect(potholeImage.width, 32);
+      expect(potholeImage.height, 32);
+
+      final Image bumpImage = tester.widget<Image>(
+        find.descendant(of: bumpFinder, matching: find.byType(Image)),
+      );
+      expect(bumpImage.image, const AssetImage('assets/icons/hazard_bump.png'));
+      expect(bumpImage.width, 32);
+      expect(bumpImage.height, 32);
 
       expect(tester.getSize(potholeFinder).height, greaterThanOrEqualTo(64.0));
       expect(tester.getSize(bumpFinder).height, greaterThanOrEqualTo(64.0));

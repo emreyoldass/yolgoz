@@ -96,6 +96,28 @@ void main() {
         );
         expect(iconOpacity.opacity, 0.55);
 
+        final Image headerImage = tester.widget<Image>(find.byType(Image));
+        expect(headerImage.width, 52);
+        expect(headerImage.height, 52);
+
+        final Finder dotsFinder = find.byKey(
+          const Key('hazard_confirmation_dots'),
+        );
+        expect(dotsFinder, findsOneWidget);
+        final List<Container> dotContainers = tester
+            .widgetList<Container>(
+              find.descendant(of: dotsFinder, matching: find.byType(Container)),
+            )
+            .toList();
+        expect(dotContainers, hasLength(5));
+        final ColorScheme colors = Theme.of(tester.element(dotsFinder))
+            .colorScheme;
+        final int filledCount = dotContainers.where((Container dot) {
+          final BoxDecoration? decoration = dot.decoration as BoxDecoration?;
+          return decoration?.color == colors.primary;
+        }).length;
+        expect(filledCount, 3);
+
         final LinearProgressIndicator progress = tester
             .widget<LinearProgressIndicator>(
               find.byType(LinearProgressIndicator),
@@ -154,6 +176,7 @@ void main() {
 
         expect(find.text('Onaylı (Aktif)'), findsOneWidget);
         expect(find.text('Güven: %85'), findsOneWidget);
+        expect(find.byKey(const Key('hazard_confirmation_dots')), findsNothing);
         final Opacity iconOpacity = tester.widget<Opacity>(
           find.byType(Opacity),
         );
@@ -182,6 +205,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Onarılmış olabilir'), findsOneWidget);
+        expect(find.byKey(const Key('hazard_confirmation_dots')), findsNothing);
         expect(
           find.text('Bu tehlike uzun süredir yeniden doğrulanmadı.'),
           findsOneWidget,
