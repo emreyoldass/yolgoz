@@ -533,6 +533,30 @@ abstract class AppLocalizations {
   /// **'Sürüş sırasında yakındaki çukur ve tümsekler için uyarı al'**
   String get settingsProximityAlertsSubtitle;
 
+  /// No description provided for @settingsVoiceAlertsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesli Uyarılar'**
+  String get settingsVoiceAlertsTitle;
+
+  /// No description provided for @settingsVoiceAlertsSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yaklaşan çukur ve tümsekleri sesli olarak bildir'**
+  String get settingsVoiceAlertsSubtitle;
+
+  /// No description provided for @voiceAlertPotholeAhead.
+  ///
+  /// In tr, this message translates to:
+  /// **'İleride çukur var'**
+  String get voiceAlertPotholeAhead;
+
+  /// No description provided for @voiceAlertBumpAhead.
+  ///
+  /// In tr, this message translates to:
+  /// **'İleride tümsek var'**
+  String get voiceAlertBumpAhead;
+
   /// No description provided for @settingsKvkkTitle.
   ///
   /// In tr, this message translates to:

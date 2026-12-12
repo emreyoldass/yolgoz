@@ -268,6 +268,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Get alerted about nearby potholes and speed bumps while driving';
 
   @override
+  String get settingsVoiceAlertsTitle => 'Voice Alerts';
+
+  @override
+  String get settingsVoiceAlertsSubtitle =>
+      'Speak warnings aloud for upcoming potholes and speed bumps';
+
+  @override
+  String get voiceAlertPotholeAhead => 'Pothole ahead';
+
+  @override
+  String get voiceAlertBumpAhead => 'Speed bump ahead';
+
+  @override
   String get settingsKvkkTitle => 'Privacy & KVKK Notice';
 
   @override

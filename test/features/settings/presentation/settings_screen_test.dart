@@ -8,6 +8,7 @@ import 'package:yolgoz/app/app.dart';
 import 'package:yolgoz/app/l10n/generated/app_localizations.dart';
 import 'package:yolgoz/app/theme/theme_mode_provider.dart';
 import 'package:yolgoz/core/errors/failure.dart';
+import 'package:yolgoz/features/alerts/presentation/alerts_providers.dart';
 import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
 import 'package:yolgoz/features/map/domain/location_permission_status.dart';
 import 'package:yolgoz/features/map/domain/location_repository.dart';
@@ -159,15 +160,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    SwitchListTile tile = tester.widget<SwitchListTile>(
-      find.byType(SwitchListTile),
+    final Finder proximitySwitch = find.byKey(
+      SettingsScreen.proximityAlertsSwitchKey,
     );
+    SwitchListTile tile = tester.widget<SwitchListTile>(proximitySwitch);
     expect(tile.value, isTrue);
 
-    await tester.tap(find.byType(SwitchListTile));
+    await tester.tap(proximitySwitch);
     await tester.pumpAndSettle();
 
-    tile = tester.widget<SwitchListTile>(find.byType(SwitchListTile));
+    tile = tester.widget<SwitchListTile>(proximitySwitch);
     expect(tile.value, isFalse);
 
     final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -179,9 +181,94 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    tile = tester.widget<SwitchListTile>(find.byType(SwitchListTile));
+    tile = tester.widget<SwitchListTile>(proximitySwitch);
     expect(tile.value, isFalse);
   });
+
+  testWidgets('displays localized voice alerts switch in Turkish and English', (
+    WidgetTester tester,
+  ) async {
+    final _FakePrivacyRepository fakeRepo = _FakePrivacyRepository(
+      () async => const DeleteDataSuccess(0),
+    );
+
+    await tester.pumpWidget(
+      _buildStandaloneSettingsApp(
+        privacyRepository: fakeRepo,
+        locale: const Locale('tr'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(SettingsScreen.voiceAlertsSwitchKey), findsOneWidget);
+    expect(find.text('Sesli Uyarılar'), findsOneWidget);
+
+    await tester.pumpWidget(
+      _buildStandaloneSettingsApp(
+        privacyRepository: fakeRepo,
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(SettingsScreen.voiceAlertsSwitchKey), findsOneWidget);
+    expect(find.text('Voice Alerts'), findsOneWidget);
+  });
+
+  testWidgets(
+    'persists voice alerts toggle and disables it when proximity alerts are off',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final _FakePrivacyRepository fakeRepo = _FakePrivacyRepository(
+        () async => const DeleteDataSuccess(0),
+      );
+
+      await tester.pumpWidget(
+        _buildStandaloneSettingsApp(privacyRepository: fakeRepo),
+      );
+      await tester.pumpAndSettle();
+
+      final Finder proximitySwitch = find.byKey(
+        SettingsScreen.proximityAlertsSwitchKey,
+      );
+      final Finder voiceSwitch = find.byKey(
+        SettingsScreen.voiceAlertsSwitchKey,
+      );
+
+      SwitchListTile voiceTile = tester.widget<SwitchListTile>(voiceSwitch);
+      expect(voiceTile.value, isTrue);
+      expect(voiceTile.onChanged, isNotNull);
+
+      await tester.tap(voiceSwitch);
+      await tester.pumpAndSettle();
+
+      voiceTile = tester.widget<SwitchListTile>(voiceSwitch);
+      expect(voiceTile.value, isFalse);
+
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(voiceAlertsPreferenceKey), isFalse);
+
+      // Mount a fresh ProviderScope and verify persisted `false` value loads.
+      await tester.pumpWidget(
+        _buildStandaloneSettingsApp(privacyRepository: fakeRepo),
+      );
+      await tester.pumpAndSettle();
+
+      voiceTile = tester.widget<SwitchListTile>(voiceSwitch);
+      expect(voiceTile.value, isFalse);
+
+      // Turn voice alerts back on, then turn off proximity alerts.
+      await tester.tap(voiceSwitch);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(voiceSwitch).value, isTrue);
+
+      await tester.tap(proximitySwitch);
+      await tester.pumpAndSettle();
+
+      voiceTile = tester.widget<SwitchListTile>(voiceSwitch);
+      expect(voiceTile.onChanged, isNull);
+    },
+  );
 
   testWidgets('cancel in delete confirmation dialog does not call repository', (
     WidgetTester tester,
