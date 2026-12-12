@@ -1,5 +1,5 @@
 # T-019 UI polish: road-sign bottom dock, 5-dot detail sheet, and launcher icon
-- Status: Needs review
+- Status: Done
 - Milestone: M4
 - Suggested worker: fast/cheap worker (UI)
 - Branch: task/T-019-ui-dock-sheet-icon
@@ -58,3 +58,5 @@ Upgrade the manual report buttons into a cohesive rounded bottom driving dock us
 - **Known limits**: None.
 
 ## Chief review
+- Decision: **Done** (approved for merge).
+- Visually verified crisp custom YolGöz Android launcher icon across all 5 mipmap densities (`mdpi`–`xxxhdpi`), rounded elevated bottom dock with triangular road-sign icons and >= 64 dp buttons, 52x52 detail-sheet header + 5-dot confirmation indicator (`hazard_confirmation_dots`), `dart format` (0 changed), `flutter analyze` (0 issues), and passing widget tests.
