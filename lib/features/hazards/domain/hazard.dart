@@ -11,7 +11,11 @@ final class Hazard {
     required this.position,
     required this.confidence,
     required this.status,
+    this.uniqueDevices = 1,
   });
+
+  /// Number of unique reporting devices required to activate a road sign.
+  static const int confirmationTarget = 5;
 
   /// Unique backend identifier.
   final String id;
@@ -28,6 +32,12 @@ final class Hazard {
   /// Current lifecycle status.
   final HazardStatus status;
 
+  /// Number of distinct devices that reported this hazard spot.
+  final int uniqueDevices;
+
+  /// Whether this hazard has reached confirmed active status.
+  bool get isConfirmed => status == HazardStatus.active;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -37,13 +47,16 @@ final class Hazard {
           type == other.type &&
           position == other.position &&
           confidence == other.confidence &&
-          status == other.status;
+          status == other.status &&
+          uniqueDevices == other.uniqueDevices;
 
   @override
-  int get hashCode => Object.hash(id, type, position, confidence, status);
+  int get hashCode =>
+      Object.hash(id, type, position, confidence, status, uniqueDevices);
 
   @override
   String toString() =>
       'Hazard(id: $id, type: $type, status: $status, '
-      'confidence: $confidence, position: $position)';
+      'confidence: $confidence, uniqueDevices: $uniqueDevices, '
+      'position: $position)';
 }

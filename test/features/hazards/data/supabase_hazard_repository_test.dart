@@ -106,6 +106,64 @@ void main() {
     },
   );
 
+  test(
+    'parses unconfirmed status and unique_devices with safe fallback to 1',
+    () async {
+      fakeRpc.nextResponse = <dynamic>[
+        <String, dynamic>{
+          'id': '33333333-3333-3333-3333-333333333333',
+          'type': 'pothole',
+          'lat': 41.01,
+          'lng': 28.98,
+          'confidence': 0.5,
+          'status': 'unconfirmed',
+          'unique_devices': 3,
+        },
+        <String, dynamic>{
+          'id': '44444444-4444-4444-4444-444444444444',
+          'type': 'bump',
+          'lat': 41.02,
+          'lng': 28.99,
+          'confidence': 0.9,
+          'status': 'active',
+          'unique_devices': 7,
+        },
+        <String, dynamic>{
+          'id': '55555555-5555-5555-5555-555555555555',
+          'type': 'pothole',
+          'lat': 41.03,
+          'lng': 28.97,
+          'confidence': 0.2,
+          'status': 'unconfirmed',
+          // unique_devices omitted (rollout compatibility)
+        },
+        <String, dynamic>{
+          'id': '66666666-6666-6666-6666-666666666666',
+          'type': 'bump',
+          'lat': 41.04,
+          'lng': 28.96,
+          'confidence': 0.2,
+          'status': 'unconfirmed',
+          'unique_devices': 0,
+        },
+      ];
+
+      final HazardsResult result = await repository.nearby(istanbul, 2500.0);
+
+      expect(result, isA<HazardsSuccess>());
+      final List<Hazard> hazards = result.hazardsOrNull!;
+      expect(hazards, hasLength(4));
+      expect(hazards[0].status, HazardStatus.unconfirmed);
+      expect(hazards[0].uniqueDevices, 3);
+      expect(hazards[1].status, HazardStatus.active);
+      expect(hazards[1].uniqueDevices, 7);
+      expect(hazards[2].status, HazardStatus.unconfirmed);
+      expect(hazards[2].uniqueDevices, 1);
+      expect(hazards[3].status, HazardStatus.unconfirmed);
+      expect(hazards[3].uniqueDevices, 1);
+    },
+  );
+
   test('defensively skips bad rows without crashing', () async {
     fakeRpc.nextResponse = <dynamic>[
       'not-a-map',

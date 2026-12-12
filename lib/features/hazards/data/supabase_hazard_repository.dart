@@ -145,12 +145,18 @@ final class SupabaseHazardRepository implements HazardRepository {
       return null;
     }
 
+    final int uniqueDevices = _parsePositiveInt(
+      rawRow['unique_devices'],
+      fallback: 1,
+    );
+
     return Hazard(
       id: id,
       type: type,
       position: LatLngPoint(latitude: lat, longitude: lng),
       confidence: rawConfidence.clamp(0.0, 1.0),
       status: status,
+      uniqueDevices: uniqueDevices,
     );
   }
 
@@ -164,10 +170,24 @@ final class SupabaseHazardRepository implements HazardRepository {
 
   static HazardStatus? _parseHazardStatus(Object? rawStatus) {
     return switch (rawStatus) {
+      'unconfirmed' => HazardStatus.unconfirmed,
       'active' => HazardStatus.active,
       'possibly_fixed' => HazardStatus.possiblyFixed,
       _ => null,
     };
+  }
+
+  static int _parsePositiveInt(Object? rawValue, {required int fallback}) {
+    if (rawValue is int && rawValue > 0) {
+      return rawValue;
+    }
+    if (rawValue is num && rawValue.isFinite) {
+      final int rounded = rawValue.toInt();
+      if (rounded > 0) {
+        return rounded;
+      }
+    }
+    return fallback;
   }
 
   static double? _parseFiniteDouble(Object? rawValue) {

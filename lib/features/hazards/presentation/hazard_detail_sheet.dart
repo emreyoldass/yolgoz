@@ -32,26 +32,46 @@ class HazardDetailSheet extends StatelessWidget {
     final ColorScheme colors = theme.colorScheme;
 
     final bool isPothole = hazard.type == HazardType.pothole;
+    final bool isUnconfirmed = hazard.status == HazardStatus.unconfirmed;
     final bool isPossiblyFixed = hazard.status == HazardStatus.possiblyFixed;
+    final bool isDimmed = isUnconfirmed || isPossiblyFixed;
     final double clampedConfidence = hazard.confidence.clamp(0.0, 1.0);
     final int confidencePercent = (clampedConfidence * 100).round();
+    final double confirmationProgress =
+        (hazard.uniqueDevices / Hazard.confirmationTarget).clamp(0.0, 1.0);
 
     final String title = isPothole
         ? l10n.hazardTypePothole
         : l10n.hazardTypeBump;
-    final String statusLabel = isPossiblyFixed
-        ? l10n.hazardStatusPossiblyFixed
-        : l10n.hazardStatusActive;
+    final String statusLabel = switch (hazard.status) {
+      HazardStatus.unconfirmed => l10n.hazardStatusUnconfirmed(
+        hazard.uniqueDevices,
+      ),
+      HazardStatus.active => l10n.hazardStatusActive,
+      HazardStatus.possiblyFixed => l10n.hazardStatusPossiblyFixed,
+    };
     final String assetPath = isPothole
         ? 'assets/icons/hazard_pothole.png'
         : 'assets/icons/hazard_bump.png';
 
-    final Color badgeBg = isPossiblyFixed
-        ? colors.surfaceContainerHighest
-        : colors.errorContainer;
-    final Color badgeFg = isPossiblyFixed
-        ? colors.onSurfaceVariant
-        : colors.onErrorContainer;
+    final (Color badgeBg, Color badgeFg) = switch (hazard.status) {
+      HazardStatus.active => (colors.errorContainer, colors.onErrorContainer),
+      HazardStatus.unconfirmed => (
+        colors.secondaryContainer,
+        colors.onSecondaryContainer,
+      ),
+      HazardStatus.possiblyFixed => (
+        colors.surfaceContainerHighest,
+        colors.onSurfaceVariant,
+      ),
+    };
+
+    final String progressLabel = isUnconfirmed
+        ? l10n.hazardConfirmationProgressLabel(hazard.uniqueDevices)
+        : l10n.hazardConfidenceLabel(confidencePercent);
+    final double progressValue = isUnconfirmed
+        ? confirmationProgress
+        : clampedConfidence;
 
     return SafeArea(
       top: false,
@@ -64,7 +84,7 @@ class HazardDetailSheet extends StatelessWidget {
             Row(
               children: <Widget>[
                 Opacity(
-                  opacity: isPossiblyFixed ? 0.55 : 1.0,
+                  opacity: isDimmed ? 0.55 : 1.0,
                   child: Image.asset(
                     assetPath,
                     width: 40,
@@ -114,7 +134,7 @@ class HazardDetailSheet extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              l10n.hazardConfidenceLabel(confidencePercent),
+              progressLabel,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -123,10 +143,19 @@ class HazardDetailSheet extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(6),
               child: LinearProgressIndicator(
-                value: clampedConfidence,
+                value: progressValue,
                 minHeight: 8,
               ),
             ),
+            if (isUnconfirmed) ...<Widget>[
+              const SizedBox(height: 12),
+              Text(
+                l10n.hazardUnconfirmedHint,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
             if (isPossiblyFixed) ...<Widget>[
               const SizedBox(height: 12),
               Text(

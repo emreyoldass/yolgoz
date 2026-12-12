@@ -16,7 +16,15 @@
   "offlineModeTooltip": "Sunucuya ulaşılamıyor. Harita çevrimdışı modda.",
   "hazardTypePothole": "Çukur",
   "hazardTypeBump": "Tümsek",
-  "hazardStatusActive": "Aktif",
+  "hazardStatusActive": "Onaylı (Aktif)",
+  "hazardStatusUnconfirmed": "Onay bekliyor ({count}/5)",
+  "@hazardStatusUnconfirmed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hazardStatusPossiblyFixed": "Onarılmış olabilir",
   "hazardConfidenceLabel": "Güven: %{percent}",
   "@hazardConfidenceLabel": {
@@ -26,6 +34,15 @@
       }
     }
   },
+  "hazardConfirmationProgressLabel": "Onay ilerlemesi: {count}/5",
+  "@hazardConfirmationProgressLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hazardUnconfirmedHint": "Bu levha 5 farklı kullanıcı bildirdiğinde aktifleşir.",
   "hazardPossiblyFixedHint": "Bu tehlike uzun süredir yeniden doğrulanmadı.",
   "hazardSheetCloseAction": "Kapat",
   "reportPotholeButton": "Çukur Bildir",
