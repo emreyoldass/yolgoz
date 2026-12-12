@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yolgoz/features/hazards/domain/geo_bounds.dart';
 import 'package:yolgoz/features/hazards/domain/hazard.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_cache.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_severity.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_status.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_type.dart';
 import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
@@ -87,6 +88,48 @@ void main() {
       expect(fixed.isConfirmed, isFalse);
       expect(unconfirmed, isNot(equals(unconfirmedDifferentCount)));
     });
+
+    test(
+      'includes maxMagnitude in equality, hashCode, and derived severity',
+      () {
+        const LatLngPoint point = LatLngPoint(
+          latitude: 41.0082,
+          longitude: 28.9784,
+        );
+        const Hazard withoutMagnitude = Hazard(
+          id: 'h-sev',
+          type: HazardType.pothole,
+          position: point,
+          confidence: 0.85,
+          status: HazardStatus.active,
+        );
+        const Hazard mildByMagnitude = Hazard(
+          id: 'h-sev',
+          type: HazardType.pothole,
+          position: point,
+          confidence: 0.85,
+          status: HazardStatus.active,
+          maxMagnitude: 7.5,
+        );
+        const Hazard mildByMagnitudeCopy = Hazard(
+          id: 'h-sev',
+          type: HazardType.pothole,
+          position: point,
+          confidence: 0.85,
+          status: HazardStatus.active,
+          maxMagnitude: 7.5,
+        );
+
+        expect(withoutMagnitude.maxMagnitude, isNull);
+        expect(withoutMagnitude.severity, HazardSeverity.severe);
+        expect(mildByMagnitude.severity, HazardSeverity.mild);
+        expect(mildByMagnitude, equals(mildByMagnitudeCopy));
+        expect(mildByMagnitude.hashCode, equals(mildByMagnitudeCopy.hashCode));
+        expect(mildByMagnitude, isNot(equals(withoutMagnitude)));
+        expect(mildByMagnitude.toString(), isNot(contains('41.0082')));
+        expect(mildByMagnitude.toString(), isNot(contains('28.9784')));
+      },
+    );
   });
 
   group('GeoBounds', () {

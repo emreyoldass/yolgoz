@@ -438,5 +438,118 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'renders localized color-coded severity chips for mild, moderate, and severe in TR and EN',
+      (WidgetTester tester) async {
+        const Hazard mildHazard = Hazard(
+          id: 'h-mild',
+          type: HazardType.pothole,
+          position: point,
+          confidence: 0.25,
+          status: HazardStatus.active,
+        );
+        const Hazard moderateHazard = Hazard(
+          id: 'h-moderate',
+          type: HazardType.bump,
+          position: point,
+          confidence: 0.6,
+          status: HazardStatus.active,
+          maxMagnitude: 11.5,
+        );
+        const Hazard severeHazard = Hazard(
+          id: 'h-severe',
+          type: HazardType.pothole,
+          position: point,
+          confidence: 0.2,
+          status: HazardStatus.active,
+          maxMagnitude: 15.0,
+        );
+
+        final Finder chipFinder = find.byKey(const Key('hazard_severity_chip'));
+
+        // Mild - TR & EN
+        await tester.pumpWidget(_wrapSheet(mildHazard, const Locale('tr')));
+        await tester.pumpAndSettle();
+        expect(chipFinder, findsOneWidget);
+        expect(
+          find.descendant(of: chipFinder, matching: find.text('Hafif')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: chipFinder,
+            matching: find.byIcon(Icons.warning_amber_rounded),
+          ),
+          findsNothing,
+        );
+        final ColorScheme mildColors = Theme.of(tester.element(chipFinder))
+            .colorScheme;
+        final BoxDecoration mildDecoration =
+            tester.widget<Container>(chipFinder).decoration! as BoxDecoration;
+        expect(mildDecoration.color, mildColors.surfaceContainerHighest);
+
+        await tester.pumpWidget(_wrapSheet(mildHazard, const Locale('en')));
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(of: chipFinder, matching: find.text('Mild')),
+          findsOneWidget,
+        );
+
+        // Moderate - TR & EN
+        await tester.pumpWidget(_wrapSheet(moderateHazard, const Locale('tr')));
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(of: chipFinder, matching: find.text('Orta')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: chipFinder,
+            matching: find.byIcon(Icons.warning_amber_rounded),
+          ),
+          findsNothing,
+        );
+        final ColorScheme moderateColors = Theme.of(tester.element(chipFinder))
+            .colorScheme;
+        final BoxDecoration moderateDecoration =
+            tester.widget<Container>(chipFinder).decoration! as BoxDecoration;
+        expect(moderateDecoration.color, moderateColors.tertiaryContainer);
+
+        await tester.pumpWidget(_wrapSheet(moderateHazard, const Locale('en')));
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(of: chipFinder, matching: find.text('Moderate')),
+          findsOneWidget,
+        );
+
+        // Severe - TR & EN (driven by maxMagnitude even though confidence is low)
+        await tester.pumpWidget(_wrapSheet(severeHazard, const Locale('tr')));
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(of: chipFinder, matching: find.text('Derin')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: chipFinder,
+            matching: find.byIcon(Icons.warning_amber_rounded),
+          ),
+          findsOneWidget,
+        );
+        final ColorScheme severeColors = Theme.of(tester.element(chipFinder))
+            .colorScheme;
+        final BoxDecoration severeDecoration =
+            tester.widget<Container>(chipFinder).decoration! as BoxDecoration;
+        expect(severeDecoration.color, severeColors.errorContainer);
+
+        await tester.pumpWidget(_wrapSheet(severeHazard, const Locale('en')));
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(of: chipFinder, matching: find.text('Severe')),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

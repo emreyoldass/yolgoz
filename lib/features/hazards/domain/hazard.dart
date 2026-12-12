@@ -1,3 +1,4 @@
+import 'package:yolgoz/features/hazards/domain/hazard_severity.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_status.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_type.dart';
 import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
@@ -12,6 +13,7 @@ final class Hazard {
     required this.confidence,
     required this.status,
     this.uniqueDevices = 1,
+    this.maxMagnitude,
   });
 
   /// Number of unique reporting devices required to activate a road sign.
@@ -35,8 +37,17 @@ final class Hazard {
   /// Number of distinct devices that reported this hazard spot.
   final int uniqueDevices;
 
+  /// Optional peak sensor impact magnitude (`m/s²`) reported for this hazard.
+  final double? maxMagnitude;
+
   /// Whether this hazard has reached confirmed active status.
   bool get isConfirmed => status == HazardStatus.active;
+
+  /// Derived severity level based on [maxMagnitude] and [confidence].
+  HazardSeverity get severity => HazardSeverity.fromMetrics(
+    maxMagnitude: maxMagnitude,
+    confidence: confidence,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -48,15 +59,23 @@ final class Hazard {
           position == other.position &&
           confidence == other.confidence &&
           status == other.status &&
-          uniqueDevices == other.uniqueDevices;
+          uniqueDevices == other.uniqueDevices &&
+          maxMagnitude == other.maxMagnitude;
 
   @override
-  int get hashCode =>
-      Object.hash(id, type, position, confidence, status, uniqueDevices);
+  int get hashCode => Object.hash(
+    id,
+    type,
+    position,
+    confidence,
+    status,
+    uniqueDevices,
+    maxMagnitude,
+  );
 
   @override
   String toString() =>
       'Hazard(id: $id, type: $type, status: $status, '
       'confidence: $confidence, uniqueDevices: $uniqueDevices, '
-      'position: $position)';
+      'maxMagnitude: $maxMagnitude, position: $position)';
 }
