@@ -119,4 +119,82 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get manualReportFailedMessage =>
       'Bildirim kaydedilemedi. Tekrar deneyin.';
+
+  @override
+  String get detectionChipOff => 'Oto Algılama: Kapalı';
+
+  @override
+  String get detectionChipActive => 'Oto Algılama: Aktif';
+
+  @override
+  String get detectionChipPaused => 'Oto Algılama: Beklemede';
+
+  @override
+  String get detectionChipUnsupported => 'Oto Algılama: Desteklenmiyor';
+
+  @override
+  String get detectionChipTooltip =>
+      'Otomatik çukur ve tümsek algılamayı aç veya kapat';
+
+  @override
+  String get detectionRationaleTitle => 'Otomatik Algılama';
+
+  @override
+  String get detectionRationaleIntro =>
+      'YolGöz, sürüş sırasında telefon sensörleriyle çukur ve tümsekleri otomatik olarak algılayabilir.';
+
+  @override
+  String get detectionRationaleDrivingOnly =>
+      'Yalnızca sürüş sırasında (≥ 15 km/s) çalışır; araç durduğunda pil tasarrufu için beklemeye geçer.';
+
+  @override
+  String get detectionRationaleNoRouteHistory =>
+      'Rota geçmişi veya kişisel veri asla kaydedilmez; yalnızca algılanan tehlike noktaları paylaşılır.';
+
+  @override
+  String get detectionRationaleNotification =>
+      'Aktif olduğu sürece şeffaflık için kalıcı bir bildirim gösterilir.';
+
+  @override
+  String get detectionRationaleEnable => 'Etkinleştir';
+
+  @override
+  String get detectionRationaleNotNow => 'Şimdi Değil';
+
+  @override
+  String get detectionPermissionDeniedMessage =>
+      'Otomatik algılama için konum izni gerekli. Manuel bildirim kullanmaya devam edebilirsiniz.';
+
+  @override
+  String get detectionNotificationDeniedMessage =>
+      'Otomatik algılama için bildirim izni gerekli. Manuel bildirim kullanmaya devam edebilirsiniz.';
+
+  @override
+  String get detectionStartFailedMessage =>
+      'Otomatik algılama başlatılamadı. Tekrar deneyin.';
+
+  @override
+  String get detectionNotificationTitle => 'YolGöz Otomatik Algılama';
+
+  @override
+  String get detectionNotificationText =>
+      'Sürüş sırasında çukur ve tümsekler algılanıyor';
+
+  @override
+  String get detectionNotificationChannelName => 'YolGöz Otomatik Algılama';
+
+  @override
+  String get fieldTestRecordStart => 'Kayıt';
+
+  @override
+  String get fieldTestRecordStop => 'Kaydı Durdur';
+
+  @override
+  String get fieldTestRecordTooltip =>
+      'Hata ayıklama saha testi kaydı (konumsuz)';
+
+  @override
+  String fieldTestSavedMessage(int count) {
+    return 'Saha testi kaydedildi ($count örnek)';
+  }
 }

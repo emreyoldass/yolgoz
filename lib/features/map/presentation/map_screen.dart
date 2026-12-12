@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yolgoz/app/l10n/generated/app_localizations.dart';
 import 'package:yolgoz/app/locale_provider.dart';
+import 'package:yolgoz/features/detection/presentation/detection_toggle_chip.dart';
+import 'package:yolgoz/features/detection/presentation/field_test_recorder.dart';
 import 'package:yolgoz/features/hazards/domain/hazard.dart';
 import 'package:yolgoz/features/hazards/presentation/hazard_detail_sheet.dart';
 import 'package:yolgoz/features/hazards/presentation/hazards_providers.dart';
@@ -206,36 +208,49 @@ class _MapScreenState extends ConsumerState<MapScreen>
               ),
             ),
           ),
-          if (state.showDeniedBanner || showOfflineChip)
-            Positioned(
-              top: 12,
-              left: 12,
-              right: 12,
-              child: SafeArea(
-                bottom: false,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    if (state.showDeniedBanner)
-                      LocationDeniedBanner(
-                        onOpenSettings: () => unawaited(
-                          ref
-                              .read(mapControllerProvider.notifier)
-                              .openAppSettings(),
+          Positioned(
+            top: 12,
+            left: 12,
+            right: 12,
+            child: SafeArea(
+              bottom: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  if (state.showDeniedBanner) ...<Widget>[
+                    LocationDeniedBanner(
+                      onOpenSettings: () => unawaited(
+                        ref
+                            .read(mapControllerProvider.notifier)
+                            .openAppSettings(),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      const Expanded(
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: <Widget>[
+                            DetectionToggleChip(),
+                            FieldTestRecorderChip(),
+                          ],
                         ),
                       ),
-                    if (state.showDeniedBanner && showOfflineChip)
-                      const SizedBox(height: 8),
-                    if (showOfflineChip)
-                      const Align(
-                        alignment: Alignment.centerRight,
-                        child: OfflineStatusChip(),
-                      ),
-                  ],
-                ),
+                      if (showOfflineChip) ...<Widget>[
+                        const SizedBox(width: 8),
+                        const OfflineStatusChip(),
+                      ],
+                    ],
+                  ),
+                ],
               ),
             ),
+          ),
           Positioned(
             left: 12,
             right: 12,

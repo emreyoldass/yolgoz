@@ -292,6 +292,138 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bildirim kaydedilemedi. Tekrar deneyin.'**
   String get manualReportFailedMessage;
+
+  /// No description provided for @detectionChipOff.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oto Algılama: Kapalı'**
+  String get detectionChipOff;
+
+  /// No description provided for @detectionChipActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oto Algılama: Aktif'**
+  String get detectionChipActive;
+
+  /// No description provided for @detectionChipPaused.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oto Algılama: Beklemede'**
+  String get detectionChipPaused;
+
+  /// No description provided for @detectionChipUnsupported.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oto Algılama: Desteklenmiyor'**
+  String get detectionChipUnsupported;
+
+  /// No description provided for @detectionChipTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik çukur ve tümsek algılamayı aç veya kapat'**
+  String get detectionChipTooltip;
+
+  /// No description provided for @detectionRationaleTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik Algılama'**
+  String get detectionRationaleTitle;
+
+  /// No description provided for @detectionRationaleIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'YolGöz, sürüş sırasında telefon sensörleriyle çukur ve tümsekleri otomatik olarak algılayabilir.'**
+  String get detectionRationaleIntro;
+
+  /// No description provided for @detectionRationaleDrivingOnly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca sürüş sırasında (≥ 15 km/s) çalışır; araç durduğunda pil tasarrufu için beklemeye geçer.'**
+  String get detectionRationaleDrivingOnly;
+
+  /// No description provided for @detectionRationaleNoRouteHistory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rota geçmişi veya kişisel veri asla kaydedilmez; yalnızca algılanan tehlike noktaları paylaşılır.'**
+  String get detectionRationaleNoRouteHistory;
+
+  /// No description provided for @detectionRationaleNotification.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif olduğu sürece şeffaflık için kalıcı bir bildirim gösterilir.'**
+  String get detectionRationaleNotification;
+
+  /// No description provided for @detectionRationaleEnable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etkinleştir'**
+  String get detectionRationaleEnable;
+
+  /// No description provided for @detectionRationaleNotNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi Değil'**
+  String get detectionRationaleNotNow;
+
+  /// No description provided for @detectionPermissionDeniedMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik algılama için konum izni gerekli. Manuel bildirim kullanmaya devam edebilirsiniz.'**
+  String get detectionPermissionDeniedMessage;
+
+  /// No description provided for @detectionNotificationDeniedMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik algılama için bildirim izni gerekli. Manuel bildirim kullanmaya devam edebilirsiniz.'**
+  String get detectionNotificationDeniedMessage;
+
+  /// No description provided for @detectionStartFailedMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik algılama başlatılamadı. Tekrar deneyin.'**
+  String get detectionStartFailedMessage;
+
+  /// No description provided for @detectionNotificationTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'YolGöz Otomatik Algılama'**
+  String get detectionNotificationTitle;
+
+  /// No description provided for @detectionNotificationText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürüş sırasında çukur ve tümsekler algılanıyor'**
+  String get detectionNotificationText;
+
+  /// No description provided for @detectionNotificationChannelName.
+  ///
+  /// In tr, this message translates to:
+  /// **'YolGöz Otomatik Algılama'**
+  String get detectionNotificationChannelName;
+
+  /// No description provided for @fieldTestRecordStart.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt'**
+  String get fieldTestRecordStart;
+
+  /// No description provided for @fieldTestRecordStop.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydı Durdur'**
+  String get fieldTestRecordStop;
+
+  /// No description provided for @fieldTestRecordTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hata ayıklama saha testi kaydı (konumsuz)'**
+  String get fieldTestRecordTooltip;
+
+  /// No description provided for @fieldTestSavedMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Saha testi kaydedildi ({count} örnek)'**
+  String fieldTestSavedMessage(int count);
 }
 
 class _AppLocalizationsDelegate
