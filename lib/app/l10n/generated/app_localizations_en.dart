@@ -253,4 +253,78 @@ class AppLocalizationsEn extends AppLocalizations {
   String proximityAlertBumpAhead(int distance) {
     return 'Speed bump ahead — $distance m';
   }
+
+  @override
+  String get settingsTitle => 'Settings & Privacy';
+
+  @override
+  String get settingsTooltip => 'Settings and privacy';
+
+  @override
+  String get settingsProximityAlertsTitle => 'Proximity Alerts';
+
+  @override
+  String get settingsProximityAlertsSubtitle =>
+      'Get alerted about nearby potholes and speed bumps while driving';
+
+  @override
+  String get settingsKvkkTitle => 'Privacy & KVKK Notice';
+
+  @override
+  String get settingsKvkkIntro =>
+      'YolGöz is designed with data minimization to protect your privacy:';
+
+  @override
+  String get settingsKvkkAnonymousPoint =>
+      'Uses an anonymous device ID only; no name, email, or phone number is collected.';
+
+  @override
+  String get settingsKvkkNoRoutePoint =>
+      'Stores discrete hazard events only; no route history or continuous location traces are kept.';
+
+  @override
+  String get settingsKvkkServerRetentionPoint =>
+      'Server-side reports are automatically deleted after 180 days.';
+
+  @override
+  String get settingsKvkkLocalQueuePoint =>
+      'Local offline pending report queue is purged after 7 days.';
+
+  @override
+  String get settingsDeleteDataTitle => 'Data Management';
+
+  @override
+  String get settingsDeleteDataDescription =>
+      'Permanently delete all server-side reports and votes linked to this anonymous device, as well as any local pending reports.';
+
+  @override
+  String get settingsDeleteDataButton => 'Delete My Data';
+
+  @override
+  String get settingsDeleteConfirmTitle => 'Delete Your Data?';
+
+  @override
+  String get settingsDeleteConfirmBody =>
+      'This will permanently erase all server-side reports and votes associated with your anonymous device and clear the local pending queue. This action cannot be undone.';
+
+  @override
+  String get settingsDeleteConfirmCancel => 'Cancel';
+
+  @override
+  String get settingsDeleteConfirmAction => 'Yes, Delete';
+
+  @override
+  String get settingsDeleteDataSuccess => 'Your data has been deleted.';
+
+  @override
+  String get settingsDeleteDataOfflineError =>
+      'Backend unavailable. Local queue cleared; please try again when online to delete server records.';
+
+  @override
+  String get settingsDeleteDataAuthError =>
+      'Could not authenticate to delete data. Please try again.';
+
+  @override
+  String get settingsDeleteDataError =>
+      'Could not delete your data. Please try again.';
 }

@@ -253,4 +253,78 @@ class AppLocalizationsTr extends AppLocalizations {
   String proximityAlertBumpAhead(int distance) {
     return 'İleride Tümsek — $distance m';
   }
+
+  @override
+  String get settingsTitle => 'Ayarlar ve Gizlilik';
+
+  @override
+  String get settingsTooltip => 'Ayarlar ve gizlilik';
+
+  @override
+  String get settingsProximityAlertsTitle => 'Yaklaşma Uyarıları';
+
+  @override
+  String get settingsProximityAlertsSubtitle =>
+      'Sürüş sırasında yakındaki çukur ve tümsekler için uyarı al';
+
+  @override
+  String get settingsKvkkTitle => 'KVKK ve Gizlilik Bildirimi';
+
+  @override
+  String get settingsKvkkIntro =>
+      'YolGöz gizliliğinizi korumak üzere minimum veri ilkesiyle tasarlanmıştır:';
+
+  @override
+  String get settingsKvkkAnonymousPoint =>
+      'Yalnızca anonim cihaz kimliği kullanılır; ad, e-posta veya telefon numarası toplanmaz.';
+
+  @override
+  String get settingsKvkkNoRoutePoint =>
+      'Yalnızca tekil tehlike bildirimleri kaydedilir; rota geçmişi veya sürekli konum izi tutulmaz.';
+
+  @override
+  String get settingsKvkkServerRetentionPoint =>
+      'Sunucudaki bildirimler 180 gün sonra otomatik olarak silinir.';
+
+  @override
+  String get settingsKvkkLocalQueuePoint =>
+      'Çevrimdışı bekleyen yerel bildirim kuyruğu en fazla 7 gün saklanır.';
+
+  @override
+  String get settingsDeleteDataTitle => 'Veri Yönetimi';
+
+  @override
+  String get settingsDeleteDataDescription =>
+      'Bu anonim cihaza ait sunucudaki tüm bildirimlerinizi, oylarınızı ve cihazdaki bekleyen kuyruğu kalıcı olarak silebilirsiniz.';
+
+  @override
+  String get settingsDeleteDataButton => 'Verilerimi Sil';
+
+  @override
+  String get settingsDeleteConfirmTitle => 'Verileriniz Silinsin mi?';
+
+  @override
+  String get settingsDeleteConfirmBody =>
+      'Bu işlem anonim cihazınıza ait sunucudaki tüm bildirimleri, oyları ve yerel bekleyen kuyruğu kalıcı olarak siler. Bu işlem geri alınamaz.';
+
+  @override
+  String get settingsDeleteConfirmCancel => 'Vazgeç';
+
+  @override
+  String get settingsDeleteConfirmAction => 'Evet, Sil';
+
+  @override
+  String get settingsDeleteDataSuccess => 'Verileriniz başarıyla silindi.';
+
+  @override
+  String get settingsDeleteDataOfflineError =>
+      'Sunucuya ulaşılamadı. Yerel kuyruk temizlendi; sunucu verilerini silmek için çevrimiçi olduğunuzda tekrar deneyin.';
+
+  @override
+  String get settingsDeleteDataAuthError =>
+      'Verileri silmek için oturum doğrulanamadı. Lütfen tekrar deneyin.';
+
+  @override
+  String get settingsDeleteDataError =>
+      'Verileriniz silinirken bir hata oluştu. Lütfen tekrar deneyin.';
 }

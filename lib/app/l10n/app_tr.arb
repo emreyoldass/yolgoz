@@ -110,5 +110,26 @@
         "type": "int"
       }
     }
-  }
+  },
+  "settingsTitle": "Ayarlar ve Gizlilik",
+  "settingsTooltip": "Ayarlar ve gizlilik",
+  "settingsProximityAlertsTitle": "Yaklaşma Uyarıları",
+  "settingsProximityAlertsSubtitle": "Sürüş sırasında yakındaki çukur ve tümsekler için uyarı al",
+  "settingsKvkkTitle": "KVKK ve Gizlilik Bildirimi",
+  "settingsKvkkIntro": "YolGöz gizliliğinizi korumak üzere minimum veri ilkesiyle tasarlanmıştır:",
+  "settingsKvkkAnonymousPoint": "Yalnızca anonim cihaz kimliği kullanılır; ad, e-posta veya telefon numarası toplanmaz.",
+  "settingsKvkkNoRoutePoint": "Yalnızca tekil tehlike bildirimleri kaydedilir; rota geçmişi veya sürekli konum izi tutulmaz.",
+  "settingsKvkkServerRetentionPoint": "Sunucudaki bildirimler 180 gün sonra otomatik olarak silinir.",
+  "settingsKvkkLocalQueuePoint": "Çevrimdışı bekleyen yerel bildirim kuyruğu en fazla 7 gün saklanır.",
+  "settingsDeleteDataTitle": "Veri Yönetimi",
+  "settingsDeleteDataDescription": "Bu anonim cihaza ait sunucudaki tüm bildirimlerinizi, oylarınızı ve cihazdaki bekleyen kuyruğu kalıcı olarak silebilirsiniz.",
+  "settingsDeleteDataButton": "Verilerimi Sil",
+  "settingsDeleteConfirmTitle": "Verileriniz Silinsin mi?",
+  "settingsDeleteConfirmBody": "Bu işlem anonim cihazınıza ait sunucudaki tüm bildirimleri, oyları ve yerel bekleyen kuyruğu kalıcı olarak siler. Bu işlem geri alınamaz.",
+  "settingsDeleteConfirmCancel": "Vazgeç",
+  "settingsDeleteConfirmAction": "Evet, Sil",
+  "settingsDeleteDataSuccess": "Verileriniz başarıyla silindi.",
+  "settingsDeleteDataOfflineError": "Sunucuya ulaşılamadı. Yerel kuyruk temizlendi; sunucu verilerini silmek için çevrimiçi olduğunuzda tekrar deneyin.",
+  "settingsDeleteDataAuthError": "Verileri silmek için oturum doğrulanamadı. Lütfen tekrar deneyin.",
+  "settingsDeleteDataError": "Verileriniz silinirken bir hata oluştu. Lütfen tekrar deneyin."
 }
