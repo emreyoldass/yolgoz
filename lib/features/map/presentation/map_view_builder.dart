@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -373,9 +374,11 @@ class _MapLibreMapHostState extends State<_MapLibreMapHost> {
       myLocationRenderMode: MyLocationRenderMode.normal,
       compassEnabled: true,
       compassViewPosition: CompassViewPosition.topLeft,
+      compassViewMargins: const Point<num>(14, 60),
       logoEnabled: false,
       attributionEnabled: true,
       attributionButtonPosition: AttributionButtonPosition.bottomLeft,
+      attributionButtonMargins: const Point<num>(14, 128),
       onMapCreated: (MapLibreMapController controller) {
         final MapLibreViewportController viewport = MapLibreViewportController(
           controller,
