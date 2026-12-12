@@ -376,9 +376,7 @@ class _MapLibreMapHostState extends State<_MapLibreMapHost> {
       compassViewPosition: CompassViewPosition.topLeft,
       compassViewMargins: const Point<num>(14, 60),
       logoEnabled: false,
-      attributionEnabled: true,
-      attributionButtonPosition: AttributionButtonPosition.bottomLeft,
-      attributionButtonMargins: const Point<num>(14, 128),
+      attributionEnabled: false,
       onMapCreated: (MapLibreMapController controller) {
         final MapLibreViewportController viewport = MapLibreViewportController(
           controller,

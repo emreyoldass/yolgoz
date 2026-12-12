@@ -114,5 +114,6 @@
   "settingsThemeSubtitle": "Choose dark theme for night driving",
   "themeModeSystem": "System",
   "themeModeLight": "Light",
-  "themeModeDark": "Dark"
+  "themeModeDark": "Dark",
+  "settingsMapAttribution": "Map data: © OpenStreetMap contributors · OpenFreeMap"
 }

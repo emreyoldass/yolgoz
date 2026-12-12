@@ -407,4 +407,8 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get themeModeDark => 'Koyu';
+
+  @override
+  String get settingsMapAttribution =>
+      'Harita verisi: © OpenStreetMap katkıda bulunanları · OpenFreeMap';
 }

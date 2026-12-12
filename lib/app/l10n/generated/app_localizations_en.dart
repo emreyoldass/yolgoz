@@ -406,4 +406,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeModeDark => 'Dark';
+
+  @override
+  String get settingsMapAttribution =>
+      'Map data: © OpenStreetMap contributors · OpenFreeMap';
 }
