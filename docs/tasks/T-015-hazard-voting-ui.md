@@ -1,5 +1,5 @@
 # T-015 Community confirmation UI ("Hâlâ orada" / "Onarıldı")
-- Status: Needs review
+- Status: Done
 - Milestone: M3
 - Suggested worker: fast/cheap worker (UI + repo wiring)
 - Branch: task/T-015-hazard-voting-ui
@@ -46,3 +46,5 @@ Allow users to confirm whether a displayed road hazard is still present or has b
 - **Known limits:** None.
 
 ## Chief review
+- Decision: **Done** (approved for merge).
+- Checked scope (allowed files only, including Chief-approved `_FakeHazardRepository.vote` stub), pure-Dart `HazardVerdict`/`HazardVoteResult`, `SupabaseHazardRepository.vote` RPC + typed `Failure` mapping, `HazardsController.voteHazard` cache invalidation + immediate viewport refresh/removal, localized **"Hâlâ orada"** / **"Onarıldı"** buttons with offline/submitting guards and inline feedback, `dart format` (0 changed), `flutter gen-l10n` (0 diff), `flutter analyze` (0 issues), and `flutter test` (165/165 passed).
