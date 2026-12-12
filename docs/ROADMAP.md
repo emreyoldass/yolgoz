@@ -30,7 +30,7 @@
   - [x] T-022 Dark map style synced with dark theme (night driving)
   - [x] T-023 Client-side map marker clustering for dense areas
   - [x] T-024 Hazard severity level (mild / deep pothole from sensor magnitude)
-  - [ ] T-025 Long-press map pin manual reporting (when stationary)
+  - [x] T-025 Long-press map pin manual reporting (when stationary)
   - [ ] T-026 Anonymous road-quality summary / density heatmap
 - [ ] M7 v2 Route hazard summary (free tier, privacy-safe)
   - [ ] T-027 OpenRouteService free-tier A→B route hazard counter ("bu rotada kaç çukur/tümsek var?", RAM-only, never stored)
