@@ -28,8 +28,8 @@
 - [ ] M6 Driving experience & community data quality
   - [x] T-021 Spoken Turkish/English proximity voice alerts (`flutter_tts`, on-device, free)
   - [x] T-022 Dark map style synced with dark theme (night driving)
-  - [ ] T-023 Client-side map marker clustering for dense areas
-  - [ ] T-024 Hazard severity level (mild / deep pothole from sensor magnitude)
+  - [x] T-023 Client-side map marker clustering for dense areas
+  - [x] T-024 Hazard severity level (mild / deep pothole from sensor magnitude)
   - [ ] T-025 Long-press map pin manual reporting (when stationary)
   - [ ] T-026 Anonymous road-quality summary / density heatmap
 - [ ] M7 v2 Route hazard summary (free tier, privacy-safe)
