@@ -1,5 +1,5 @@
 # T-025 Long-press map pin manual reporting (when stationary)
-- Status: Needs review
+- Status: Done
 - Milestone: M6
 - Suggested worker: fast/cheap worker (UI)
 - Branch: task/T-025-long-press-report
@@ -47,3 +47,5 @@ Allow users (passengers or stationary users) to long-press any point on the map 
 - **Known limits:** No drag-to-adjust pin or moving-vehicle speed lockout (explicitly out of scope).
 
 ## Chief review
+- Decision: **Done** (approved for merge).
+- Checked scope (allowed files only), `MapLibreMap.onMapLongClick` finite-coordinate guard, `ManualReportController.submitManualReportAt` (no GPS fix required, 10 s per-type throttle), one-time `DriverSafetyWarningDialog` enforcement, instant passive road-sign marker + 5 s (`persist: false`) Undo snackbar removing both marker and queued report, TR/EN `MapPinReportSheet`, `flutter gen-l10n` (0 diff), `dart format` (0 changed), `flutter analyze` (0 issues), and passing widget tests.
