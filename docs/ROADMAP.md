@@ -9,11 +9,11 @@
   - [x] T-006 Hazards: load and display nearby hazards
   - [x] T-007 Report domain, offline queue and sync
   - [x] T-008 Manual report buttons with driver-safety warning
-- [ ] M2 Detection: sensor pipeline, foreground service, replay-data tests, field test
+- [x] M2 Detection: sensor pipeline, foreground service, replay-data tests, field test
   - [x] T-009 Detection config, domain models, and pure-Dart signal pipeline
   - [x] T-010 Sensor and GPS stream adapters with report queue wiring
   - [x] T-011 Android foreground service for background detection
-  - [ ] T-012 Auto-detection toggle UI, permission rationale, and field-test recorder
+  - [x] T-012 Auto-detection toggle UI, permission rationale, and field-test recorder
 - [ ] M3 Smart data: clustering, confidence, "still there?" confirmation, fixed status
 - [ ] M4 Alerts & polish: proximity warning, battery tuning, KVKK notice, delete-my-data
 - [ ] M5 Release: APK on GitHub; then Play Store; then iOS via cloud CI
