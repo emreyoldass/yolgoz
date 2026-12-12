@@ -19,6 +19,7 @@ import 'package:yolgoz/features/detection/presentation/detection_rationale_sheet
 import 'package:yolgoz/features/detection/presentation/detection_ui_providers.dart';
 import 'package:yolgoz/features/hazards/domain/hazard.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_type.dart';
+import 'package:yolgoz/features/hazards/presentation/road_quality_summary_sheet.dart';
 import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
 import 'package:yolgoz/features/map/domain/location_permission_status.dart';
 import 'package:yolgoz/features/map/domain/location_repository.dart';
@@ -219,6 +220,7 @@ void main() {
       expect(find.text('Bildirim Kuyruğu'), findsOneWidget);
       expect(find.text('Bekleyen: 2 · Gönderilen: 5'), findsOneWidget);
       expect(find.text('Şimdi senkronize et'), findsOneWidget);
+      expect(find.text('Bölge Yol Kalitesi'), findsOneWidget);
       expect(find.text('Uygulama'), findsOneWidget);
       expect(find.text('Ayarlar ve Gizlilik (KVKK)'), findsOneWidget);
       expect(find.text('Tema'), findsOneWidget);
@@ -275,6 +277,10 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
 
       // Toggle language inside drawer -> switches to English.
+      await tester.ensureVisible(
+        find.byKey(MapNavigationDrawer.languageItemKey),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(MapNavigationDrawer.languageItemKey));
       await tester.pumpAndSettle();
       expect(find.text('Pothole & Speed Bump Map'), findsOneWidget);
@@ -286,15 +292,37 @@ void main() {
       expect(find.text('Active · This session: 1'), findsOneWidget);
       expect(find.text('Pending: 2 · Uploaded: 5'), findsOneWidget);
       expect(find.text('Sync now'), findsOneWidget);
+      expect(find.text('Area Road Quality'), findsOneWidget);
       expect(find.text('Settings & Privacy (KVKK)'), findsOneWidget);
 
-      // Tap Map closes the drawer.
+      // Tap Area Road Quality closes the drawer and opens RoadQualitySummarySheet.
+      await tester.ensureVisible(
+        find.byKey(MapNavigationDrawer.roadQualityItemKey),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(MapNavigationDrawer.roadQualityItemKey));
+      await tester.pumpAndSettle();
+      expect(find.byType(MapNavigationDrawer), findsNothing);
+      expect(find.byType(RoadQualitySummarySheet), findsOneWidget);
+      expect(find.byKey(RoadQualitySummarySheet.scoreBadgeKey), findsOneWidget);
+      expect(find.text('Good'), findsOneWidget);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RoadQualitySummarySheet), findsNothing);
+
+      // Re-open drawer and tap Map closes the drawer.
+      await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(MapNavigationDrawer.mapItemKey));
       await tester.pumpAndSettle();
       expect(find.byType(MapNavigationDrawer), findsNothing);
 
       // Re-open drawer and navigate to Settings & KVKK.
       await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(MapNavigationDrawer.settingsItemKey),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(MapNavigationDrawer.settingsItemKey));
       await tester.pumpAndSettle();

@@ -125,5 +125,22 @@
   "settingsMapAttribution": "Map data: © OpenStreetMap contributors · OpenFreeMap",
   "mapPinReportTitle": "What's at this location?",
   "mapPinReportSubtitle": "Report a hazard at the pinned location.",
-  "mapPinReportCancel": "Cancel"
+  "mapPinReportCancel": "Cancel",
+  "drawerRoadQualityTitle": "Area Road Quality",
+  "roadQualitySheetTitle": "Area Road Quality",
+  "roadQualitySheetSubtitle": "Based on hazards in the visible map area",
+  "roadQualityScoreLabel": "Road Quality Score",
+  "roadQualityScoreOutOf": "{score} / 100",
+  "roadQualityGradeGood": "Good",
+  "roadQualityGradeFair": "Fair",
+  "roadQualityGradePoor": "Poor",
+  "roadQualityMetricPotholes": "Potholes",
+  "roadQualityMetricBumps": "Speed Bumps",
+  "roadQualityMetricConfirmed": "Confirmed",
+  "roadQualityMetricUnconfirmed": "Pending",
+  "roadQualityMetricSevere": "Severe",
+  "roadQualityMetricTotal": "Total",
+  "roadQualityEmptyTitle": "No hazards in this area",
+  "roadQualityEmptyMessage": "No potholes or speed bumps are currently loaded in the visible map area. Zoom in or pan the map to inspect another area.",
+  "roadQualityAnonymousNote": "Calculated locally from anonymous hazards in view; no route or personal data is stored."
 }

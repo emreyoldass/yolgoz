@@ -443,4 +443,60 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mapPinReportCancel => 'Vazgeç';
+
+  @override
+  String get drawerRoadQualityTitle => 'Bölge Yol Kalitesi';
+
+  @override
+  String get roadQualitySheetTitle => 'Bölge Yol Kalitesi';
+
+  @override
+  String get roadQualitySheetSubtitle =>
+      'Görünür harita alanındaki tehlikelere göre';
+
+  @override
+  String get roadQualityScoreLabel => 'Yol Kalite Puanı';
+
+  @override
+  String roadQualityScoreOutOf(int score) {
+    return '$score / 100';
+  }
+
+  @override
+  String get roadQualityGradeGood => 'İyi';
+
+  @override
+  String get roadQualityGradeFair => 'Orta';
+
+  @override
+  String get roadQualityGradePoor => 'Bozuk';
+
+  @override
+  String get roadQualityMetricPotholes => 'Çukur';
+
+  @override
+  String get roadQualityMetricBumps => 'Tümsek';
+
+  @override
+  String get roadQualityMetricConfirmed => 'Onaylı';
+
+  @override
+  String get roadQualityMetricUnconfirmed => 'Onay bekleyen';
+
+  @override
+  String get roadQualityMetricSevere => 'Derin';
+
+  @override
+  String get roadQualityMetricTotal => 'Toplam';
+
+  @override
+  String get roadQualityEmptyTitle => 'Bu alanda kayıtlı tehlike yok';
+
+  @override
+  String get roadQualityEmptyMessage =>
+      'Görünür harita alanında henüz çukur veya tümsek kaydı bulunmuyor. Haritayı yakınlaştırıp kaydırarak diğer bölgeleri inceleyebilirsiniz.';
+
+  @override
+  String get roadQualityAnonymousNote =>
+      'Yalnızca görünür alandaki anonim tehlike kayıtlarından hesaplanır; rota veya kişisel veri tutulmaz.';
 }

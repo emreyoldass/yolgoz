@@ -850,6 +850,108 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Vazgeç'**
   String get mapPinReportCancel;
+
+  /// No description provided for @drawerRoadQualityTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bölge Yol Kalitesi'**
+  String get drawerRoadQualityTitle;
+
+  /// No description provided for @roadQualitySheetTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bölge Yol Kalitesi'**
+  String get roadQualitySheetTitle;
+
+  /// No description provided for @roadQualitySheetSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görünür harita alanındaki tehlikelere göre'**
+  String get roadQualitySheetSubtitle;
+
+  /// No description provided for @roadQualityScoreLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yol Kalite Puanı'**
+  String get roadQualityScoreLabel;
+
+  /// No description provided for @roadQualityScoreOutOf.
+  ///
+  /// In tr, this message translates to:
+  /// **'{score} / 100'**
+  String roadQualityScoreOutOf(int score);
+
+  /// No description provided for @roadQualityGradeGood.
+  ///
+  /// In tr, this message translates to:
+  /// **'İyi'**
+  String get roadQualityGradeGood;
+
+  /// No description provided for @roadQualityGradeFair.
+  ///
+  /// In tr, this message translates to:
+  /// **'Orta'**
+  String get roadQualityGradeFair;
+
+  /// No description provided for @roadQualityGradePoor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bozuk'**
+  String get roadQualityGradePoor;
+
+  /// No description provided for @roadQualityMetricPotholes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çukur'**
+  String get roadQualityMetricPotholes;
+
+  /// No description provided for @roadQualityMetricBumps.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümsek'**
+  String get roadQualityMetricBumps;
+
+  /// No description provided for @roadQualityMetricConfirmed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylı'**
+  String get roadQualityMetricConfirmed;
+
+  /// No description provided for @roadQualityMetricUnconfirmed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay bekleyen'**
+  String get roadQualityMetricUnconfirmed;
+
+  /// No description provided for @roadQualityMetricSevere.
+  ///
+  /// In tr, this message translates to:
+  /// **'Derin'**
+  String get roadQualityMetricSevere;
+
+  /// No description provided for @roadQualityMetricTotal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam'**
+  String get roadQualityMetricTotal;
+
+  /// No description provided for @roadQualityEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu alanda kayıtlı tehlike yok'**
+  String get roadQualityEmptyTitle;
+
+  /// No description provided for @roadQualityEmptyMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görünür harita alanında henüz çukur veya tümsek kaydı bulunmuyor. Haritayı yakınlaştırıp kaydırarak diğer bölgeleri inceleyebilirsiniz.'**
+  String get roadQualityEmptyMessage;
+
+  /// No description provided for @roadQualityAnonymousNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca görünür alandaki anonim tehlike kayıtlarından hesaplanır; rota veya kişisel veri tutulmaz.'**
+  String get roadQualityAnonymousNote;
 }
 
 class _AppLocalizationsDelegate

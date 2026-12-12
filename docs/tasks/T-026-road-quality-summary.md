@@ -1,5 +1,5 @@
 # T-026 Anonymous area road-quality summary sheet
-- Status: Backlog
+- Status: Needs review
 - Milestone: M6
 - Suggested worker: fast/cheap worker (domain + UI)
 - Branch: task/T-026-road-quality-summary
@@ -37,5 +37,30 @@ Give users a glanceable, anonymous **Road Quality Summary** for the currently vi
 ## Questions for Chief
 
 ## Worker report
+- Implemented pure-Dart `AreaRoadQualitySummary` and `RoadQualityGrade` (`good`, `fair`, `poor`) in `lib/features/hazards/domain/road_quality_summary.dart` computing total, pothole, bump, confirmed (`active`), unconfirmed, and severe counts plus a weighted `0..100` score and grade mapping (`>= 80` good, `50..79` fair, `< 50` poor).
+- Implemented `RoadQualitySummarySheet` and `showRoadQualitySummarySheet(BuildContext context)` in `lib/features/hazards/presentation/road_quality_summary_sheet.dart` displaying the localized score & grade badge, progress bar, breakdown tiles (Potholes, Speed Bumps, Confirmed, Pending, Severe, Total), empty-area state, and anonymous-only privacy notice.
+- Added the localized "Bölge Yol Kalitesi" / "Area Road Quality" entry under the Data section in `lib/features/map/presentation/map_navigation_drawer.dart`, closing the drawer and opening `RoadQualitySummarySheet` from the parent Scaffold context.
+- Added TR/EN localization strings in `lib/app/l10n/app_tr.arb` and `lib/app/l10n/app_en.arb` and regenerated `lib/app/l10n/generated/**`.
+- Added unit tests in `test/features/hazards/domain/road_quality_summary_test.dart`, widget tests in `test/features/hazards/presentation/road_quality_summary_sheet_test.dart`, and drawer integration assertions in `test/features/map/presentation/map_navigation_drawer_test.dart`.
+
+### Changed files
+- `lib/features/hazards/domain/road_quality_summary.dart` (new)
+- `lib/features/hazards/presentation/road_quality_summary_sheet.dart` (new)
+- `lib/features/map/presentation/map_navigation_drawer.dart`
+- `lib/app/l10n/app_tr.arb`
+- `lib/app/l10n/app_en.arb`
+- `lib/app/l10n/generated/app_localizations.dart`
+- `lib/app/l10n/generated/app_localizations_tr.dart`
+- `lib/app/l10n/generated/app_localizations_en.dart`
+- `test/features/hazards/domain/road_quality_summary_test.dart` (new)
+- `test/features/hazards/presentation/road_quality_summary_sheet_test.dart` (new)
+- `test/features/map/presentation/map_navigation_drawer_test.dart`
+- `docs/tasks/T-026-road-quality-summary.md`
+
+### Commands & results
+- `flutter gen-l10n`: exited 0
+- `dart format lib test` & `dart format --output=none --set-exit-if-changed lib test`: 0 diffs
+- `flutter analyze`: No issues found
+- `flutter test`: 255/255 tests passed
 
 ## Chief review
