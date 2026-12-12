@@ -19,7 +19,7 @@
   - [x] T-014 Road-sign hazard icons and passive-until-5-confirmations display
   - [x] T-015 Community confirmation UI ("Hâlâ orada" / "Onarıldı")
 - [ ] M4 Alerts & polish: proximity warning, battery tuning, KVKK notice, delete-my-data
-  - [ ] T-016 Proximity hazard warning engine and driver-safe alert banner
+  - [x] T-016 Proximity hazard warning engine and driver-safe alert banner
   - [ ] T-017 Settings screen, KVKK privacy notice, and "Delete my data" action
 - [ ] M5 Release: APK on GitHub; then Play Store; then iOS via cloud CI
 
