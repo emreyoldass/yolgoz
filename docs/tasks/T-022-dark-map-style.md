@@ -1,5 +1,5 @@
 # T-022 Dark map style synced with dark theme (night driving)
-- Status: Needs review
+- Status: Done
 - Milestone: M6
 - Suggested worker: fast/cheap worker (UI)
 - Branch: task/T-022-dark-map-style
@@ -44,3 +44,5 @@ Automatically switch the MapLibre map style between the free light style (OpenFr
 - **Known limits**: Native MapLibre tile rendering on physical devices should be visually smoke-tested on Android when convenient; widget tests exercise the `MapViewBuilder` seam.
 
 ## Chief review
+- Decision: **Done** (approved for merge).
+- Checked scope (allowed files only, zero new deps), pure-Dart `MapConstants.darkMapStyleUrl` / `styleUrlForBrightness`, dynamic `Theme.of(context).brightness == Brightness.dark` wiring in `MapScreen`, smooth `MapLibreViewportController.setStyle(...)` reload preserving camera position and re-syncing hazard markers on style load, `dart format` (0 changed), `flutter analyze` (0 issues), and passing widget/unit tests.
