@@ -379,4 +379,32 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get drawerLanguageTitle => 'Dil (TR / EN)';
+
+  @override
+  String get drawerSectionDriving => 'Sürüş';
+
+  @override
+  String get drawerSectionData => 'Veri';
+
+  @override
+  String get drawerSectionApp => 'Uygulama';
+
+  @override
+  String get drawerThemeTitle => 'Tema';
+
+  @override
+  String get settingsThemeTitle => 'Tema';
+
+  @override
+  String get settingsThemeSubtitle =>
+      'Gece sürüşü için koyu tema seçebilirsiniz';
+
+  @override
+  String get themeModeSystem => 'Sistem';
+
+  @override
+  String get themeModeLight => 'Açık';
+
+  @override
+  String get themeModeDark => 'Koyu';
 }

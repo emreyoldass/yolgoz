@@ -167,5 +167,14 @@
   "drawerSyncNowAction": "Şimdi senkronize et",
   "drawerSyncingLabel": "Senkronize ediliyor...",
   "drawerSettingsTitle": "Ayarlar ve Gizlilik (KVKK)",
-  "drawerLanguageTitle": "Dil (TR / EN)"
+  "drawerLanguageTitle": "Dil (TR / EN)",
+  "drawerSectionDriving": "Sürüş",
+  "drawerSectionData": "Veri",
+  "drawerSectionApp": "Uygulama",
+  "drawerThemeTitle": "Tema",
+  "settingsThemeTitle": "Tema",
+  "settingsThemeSubtitle": "Gece sürüşü için koyu tema seçebilirsiniz",
+  "themeModeSystem": "Sistem",
+  "themeModeLight": "Açık",
+  "themeModeDark": "Koyu"
 }

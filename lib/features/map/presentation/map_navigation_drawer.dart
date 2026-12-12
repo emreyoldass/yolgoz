@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yolgoz/app/l10n/generated/app_localizations.dart';
 import 'package:yolgoz/app/locale_provider.dart';
 import 'package:yolgoz/app/router/app_router.dart';
+import 'package:yolgoz/app/theme/theme_mode_provider.dart';
 import 'package:yolgoz/features/detection/domain/detection_status.dart';
 import 'package:yolgoz/features/detection/presentation/detection_toggle_chip.dart';
 import 'package:yolgoz/features/detection/presentation/detection_ui_providers.dart';
@@ -35,6 +36,9 @@ class MapNavigationDrawer extends ConsumerWidget {
   /// Widget key for the Settings & KVKK navigation item.
   static const Key settingsItemKey = Key('drawer_settings_item');
 
+  /// Widget key for the Theme mode switcher item.
+  static const Key themeItemKey = Key('drawer_theme_item');
+
   /// Widget key for the Language switcher item.
   static const Key languageItemKey = Key('drawer_language_item');
 
@@ -43,6 +47,7 @@ class MapNavigationDrawer extends ConsumerWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
+    final ThemeMode themeMode = ref.watch(themeModeProvider);
     final DetectionUiState detectionState = ref.watch(
       detectionUiControllerProvider,
     );
@@ -74,24 +79,48 @@ class MapNavigationDrawer extends ConsumerWidget {
       ),
     };
 
+    final (String themeModeLabel, IconData themeModeIcon) = switch (themeMode) {
+      ThemeMode.system => (
+        l10n.themeModeSystem,
+        Icons.brightness_auto_outlined,
+      ),
+      ThemeMode.light => (l10n.themeModeLight, Icons.light_mode_outlined),
+      ThemeMode.dark => (l10n.themeModeDark, Icons.dark_mode_outlined),
+    };
+
     final bool canToggleDetection =
         !detectionState.isUnsupported && !detectionState.isBusy;
 
     return Drawer(
       child: SafeArea(
         child: ListView(
-          padding: EdgeInsets.zero,
+          padding: const EdgeInsets.only(bottom: 8),
           children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+            Container(
+              margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: <Color>[
+                    colors.primaryContainer,
+                    colors.surfaceContainerHigh,
+                  ],
+                ),
+                border: Border.all(
+                  color: colors.outlineVariant.withValues(alpha: 0.45),
+                ),
+              ),
               child: Row(
                 children: <Widget>[
                   CircleAvatar(
                     radius: 22,
-                    backgroundColor: colors.primaryContainer,
+                    backgroundColor: colors.primary,
                     child: Icon(
                       Icons.warning_amber_rounded,
-                      color: colors.onPrimaryContainer,
+                      color: colors.onPrimary,
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -103,6 +132,7 @@ class MapNavigationDrawer extends ConsumerWidget {
                           l10n.appTitle,
                           style: theme.textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.w800,
+                            color: colors.onSurface,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -118,10 +148,10 @@ class MapNavigationDrawer extends ConsumerWidget {
                 ],
               ),
             ),
-            const Divider(height: 1),
-            const SizedBox(height: 8),
+            _DrawerSectionHeader(title: l10n.drawerSectionDriving),
             ListTile(
               key: mapItemKey,
+              dense: true,
               selected: true,
               leading: const Icon(Icons.map_outlined),
               title: Text(l10n.drawerMapTitle),
@@ -129,6 +159,7 @@ class MapNavigationDrawer extends ConsumerWidget {
             ),
             ListTile(
               key: detectionItemKey,
+              dense: true,
               enabled: canToggleDetection,
               leading: detectionState.isBusy
                   ? const SizedBox(
@@ -151,8 +182,11 @@ class MapNavigationDrawer extends ConsumerWidget {
                   ? () => unawaited(toggleDetectionWithRationale(context, ref))
                   : null,
             ),
+            const Divider(indent: 16, endIndent: 16, height: 8),
+            _DrawerSectionHeader(title: l10n.drawerSectionData),
             ListTile(
               key: reportQueueItemKey,
+              dense: true,
               leading: const Icon(Icons.cloud_upload_outlined),
               title: Text(l10n.drawerReportQueueTitle),
               subtitle: Text(
@@ -163,7 +197,7 @@ class MapNavigationDrawer extends ConsumerWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(56, 0, 16, 8),
+              padding: const EdgeInsets.fromLTRB(56, 0, 16, 4),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: FilledButton.tonalIcon(
@@ -188,9 +222,12 @@ class MapNavigationDrawer extends ConsumerWidget {
                 ),
               ),
             ),
-            const Divider(),
+            const Divider(indent: 16, endIndent: 16, height: 8),
+            _DrawerSectionHeader(title: l10n.drawerSectionApp),
             ListTile(
               key: settingsItemKey,
+              dense: true,
+              visualDensity: VisualDensity.compact,
               leading: const Icon(Icons.settings_outlined),
               title: Text(l10n.drawerSettingsTitle),
               onTap: () {
@@ -199,7 +236,26 @@ class MapNavigationDrawer extends ConsumerWidget {
               },
             ),
             ListTile(
+              key: themeItemKey,
+              dense: true,
+              visualDensity: VisualDensity.compact,
+              leading: Icon(themeModeIcon),
+              title: Text(l10n.drawerThemeTitle),
+              trailing: Text(
+                themeModeLabel,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: colors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              onTap: () => unawaited(
+                ref.read(themeModeProvider.notifier).cycleThemeMode(),
+              ),
+            ),
+            ListTile(
               key: languageItemKey,
+              dense: true,
+              visualDensity: VisualDensity.compact,
               leading: const Icon(Icons.language),
               title: Text(l10n.drawerLanguageTitle),
               trailing: Text(
@@ -212,6 +268,28 @@ class MapNavigationDrawer extends ConsumerWidget {
               onTap: () => ref.read(localeProvider.notifier).toggleLocale(),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DrawerSectionHeader extends StatelessWidget {
+  const _DrawerSectionHeader({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 2),
+      child: Text(
+        title,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.8,
         ),
       ),
     );

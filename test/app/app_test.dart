@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yolgoz/app/app.dart';
+import 'package:yolgoz/app/theme/app_theme.dart';
+import 'package:yolgoz/app/theme/theme_mode_provider.dart';
 import 'package:yolgoz/features/map/domain/lat_lng_point.dart';
 import 'package:yolgoz/features/map/domain/location_permission_status.dart';
 import 'package:yolgoz/features/map/domain/location_repository.dart';
@@ -41,6 +44,10 @@ Widget _fakeMapBuilder(MapViewConfig config) {
 }
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
   testWidgets('renders Turkish MapScreen at root route by default', (
     WidgetTester tester,
   ) async {
@@ -98,4 +105,35 @@ void main() {
     expect(find.text('TR'), findsOneWidget);
     expect(find.text('Ayarları Aç'), findsOneWidget);
   });
+
+  testWidgets(
+    'wires themeModeProvider into MaterialApp and defines dark palette',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        themeModePreferenceKey: 'dark',
+      });
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            locationRepositoryProvider.overrideWithValue(
+              _AppTestLocationRepository(),
+            ),
+            mapViewBuilderProvider.overrideWithValue(_fakeMapBuilder),
+          ],
+          child: const YolGozApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final MaterialApp app = tester.widget<MaterialApp>(
+        find.byType(MaterialApp),
+      );
+      expect(app.themeMode, ThemeMode.dark);
+      expect(app.darkTheme?.scaffoldBackgroundColor, const Color(0xFF121417));
+      expect(app.darkTheme?.cardTheme.color, const Color(0xFF1C2026));
+      expect(app.darkTheme?.colorScheme.error, AppTheme.darkTrafficRed);
+      expect(app.darkTheme?.colorScheme.secondary, AppTheme.darkTrafficAmber);
+    },
+  );
 }

@@ -730,6 +730,60 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Dil (TR / EN)'**
   String get drawerLanguageTitle;
+
+  /// No description provided for @drawerSectionDriving.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürüş'**
+  String get drawerSectionDriving;
+
+  /// No description provided for @drawerSectionData.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veri'**
+  String get drawerSectionData;
+
+  /// No description provided for @drawerSectionApp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama'**
+  String get drawerSectionApp;
+
+  /// No description provided for @drawerThemeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tema'**
+  String get drawerThemeTitle;
+
+  /// No description provided for @settingsThemeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tema'**
+  String get settingsThemeTitle;
+
+  /// No description provided for @settingsThemeSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gece sürüşü için koyu tema seçebilirsiniz'**
+  String get settingsThemeSubtitle;
+
+  /// No description provided for @themeModeSystem.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sistem'**
+  String get themeModeSystem;
+
+  /// No description provided for @themeModeLight.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık'**
+  String get themeModeLight;
+
+  /// No description provided for @themeModeDark.
+  ///
+  /// In tr, this message translates to:
+  /// **'Koyu'**
+  String get themeModeDark;
 }
 
 class _AppLocalizationsDelegate
