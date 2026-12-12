@@ -10,6 +10,7 @@ import 'package:yolgoz/features/hazards/domain/hazard.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_repository.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_status.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_type.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_verdict.dart';
 import 'package:yolgoz/features/hazards/presentation/hazard_detail_sheet.dart';
 import 'package:yolgoz/features/hazards/presentation/hazards_providers.dart';
 import 'package:yolgoz/features/hazards/presentation/offline_status_chip.dart';
@@ -55,6 +56,11 @@ class _FakeHazardRepository implements HazardRepository {
     lastCenter = center;
     lastRadiusM = radiusM;
     return result;
+  }
+
+  @override
+  Future<HazardVoteResult> vote(String hazardId, HazardVerdict verdict) async {
+    return const HazardVoteSuccess(HazardStatus.active);
   }
 }
 

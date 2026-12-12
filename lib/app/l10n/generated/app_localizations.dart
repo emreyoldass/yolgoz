@@ -239,6 +239,60 @@ abstract class AppLocalizations {
   /// **'Kapat'**
   String get hazardSheetCloseAction;
 
+  /// No description provided for @hazardVoteSectionLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu tehlike hâlâ orada mı?'**
+  String get hazardVoteSectionLabel;
+
+  /// No description provided for @hazardVoteStillThereButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hâlâ orada'**
+  String get hazardVoteStillThereButton;
+
+  /// No description provided for @hazardVoteFixedButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onarıldı'**
+  String get hazardVoteFixedButton;
+
+  /// No description provided for @hazardVoteOfflineHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimdışı modda oylama yapılamaz.'**
+  String get hazardVoteOfflineHint;
+
+  /// No description provided for @hazardVoteStillThereSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Teşekkürler, tehlikenin hâlâ orada olduğu kaydedildi.'**
+  String get hazardVoteStillThereSuccess;
+
+  /// No description provided for @hazardVoteFixedSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Teşekkürler, onarıldı bildiriminiz kaydedildi.'**
+  String get hazardVoteFixedSuccess;
+
+  /// No description provided for @hazardVoteMarkedFixedSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Teşekkürler, tehlike onarıldı olarak işaretlendi.'**
+  String get hazardVoteMarkedFixedSuccess;
+
+  /// No description provided for @hazardVoteFailedMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyunuz kaydedilemedi. Lütfen tekrar deneyin.'**
+  String get hazardVoteFailedMessage;
+
+  /// No description provided for @hazardVoteAuthError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oylama için oturum açılamadı. Lütfen tekrar deneyin.'**
+  String get hazardVoteAuthError;
+
   /// No description provided for @reportPotholeButton.
   ///
   /// In tr, this message translates to:

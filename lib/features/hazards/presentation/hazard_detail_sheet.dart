@@ -1,8 +1,13 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yolgoz/app/l10n/generated/app_localizations.dart';
+import 'package:yolgoz/core/errors/failure.dart';
 import 'package:yolgoz/features/hazards/domain/hazard.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_repository.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_status.dart';
 import 'package:yolgoz/features/hazards/domain/hazard_type.dart';
+import 'package:yolgoz/features/hazards/domain/hazard_verdict.dart';
+import 'package:yolgoz/features/hazards/presentation/hazards_providers.dart';
 
 /// Opens a compact modal bottom sheet showing details for a tapped [hazard].
 Future<void> showHazardDetailSheet(BuildContext context, Hazard hazard) {
@@ -17,8 +22,9 @@ Future<void> showHazardDetailSheet(BuildContext context, Hazard hazard) {
   );
 }
 
-/// Bottom sheet displaying a hazard's type, confidence percentage, and status.
-class HazardDetailSheet extends StatelessWidget {
+/// Bottom sheet displaying a hazard's type, confidence percentage, status,
+/// and community voting actions ("Hâlâ orada" / "Onarıldı").
+class HazardDetailSheet extends ConsumerStatefulWidget {
   /// Creates a [HazardDetailSheet].
   const HazardDetailSheet({required this.hazard, super.key});
 
@@ -26,14 +32,95 @@ class HazardDetailSheet extends StatelessWidget {
   final Hazard hazard;
 
   @override
+  ConsumerState<HazardDetailSheet> createState() => _HazardDetailSheetState();
+}
+
+class _HazardDetailSheetState extends ConsumerState<HazardDetailSheet> {
+  late HazardStatus _status;
+  HazardVerdict? _submittingVerdict;
+  String? _feedbackMessage;
+  bool _feedbackIsError = false;
+
+  bool get _isSubmitting => _submittingVerdict != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _status = widget.hazard.status;
+  }
+
+  @override
+  void didUpdateWidget(HazardDetailSheet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.hazard.id != widget.hazard.id ||
+        oldWidget.hazard.status != widget.hazard.status) {
+      _status = widget.hazard.status;
+      _feedbackMessage = null;
+      _feedbackIsError = false;
+    }
+  }
+
+  Future<void> _submitVote(HazardVerdict verdict) async {
+    if (_isSubmitting) {
+      return;
+    }
+    setState(() {
+      _submittingVerdict = verdict;
+      _feedbackMessage = null;
+      _feedbackIsError = false;
+    });
+
+    final HazardVoteResult result = await ref
+        .read(hazardsControllerProvider.notifier)
+        .voteHazard(widget.hazard.id, verdict);
+
+    if (!mounted) {
+      return;
+    }
+
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    setState(() {
+      _submittingVerdict = null;
+      switch (result) {
+        case HazardVoteSuccess(:final HazardStatus? resultingStatus):
+          if (resultingStatus != null) {
+            _status = resultingStatus;
+          }
+          _feedbackIsError = false;
+          _feedbackMessage = switch (verdict) {
+            HazardVerdict.stillThere => l10n.hazardVoteStillThereSuccess,
+            HazardVerdict.fixed =>
+              result.isFixed
+                  ? l10n.hazardVoteMarkedFixedSuccess
+                  : l10n.hazardVoteFixedSuccess,
+          };
+        case HazardVoteFailure(:final Failure failure):
+          _feedbackIsError = true;
+          _feedbackMessage = switch (failure) {
+            BackendUnavailableFailure() => l10n.hazardVoteOfflineHint,
+            AuthFailure() => l10n.hazardVoteAuthError,
+            _ => l10n.hazardVoteFailedMessage,
+          };
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
+    final bool isBackendAvailable = ref.watch(
+      hazardsControllerProvider.select(
+        (HazardsViewState state) => state.isBackendAvailable,
+      ),
+    );
+    final bool canVote = isBackendAvailable && !_isSubmitting;
 
+    final Hazard hazard = widget.hazard;
     final bool isPothole = hazard.type == HazardType.pothole;
-    final bool isUnconfirmed = hazard.status == HazardStatus.unconfirmed;
-    final bool isPossiblyFixed = hazard.status == HazardStatus.possiblyFixed;
+    final bool isUnconfirmed = _status == HazardStatus.unconfirmed;
+    final bool isPossiblyFixed = _status == HazardStatus.possiblyFixed;
     final bool isDimmed = isUnconfirmed || isPossiblyFixed;
     final double clampedConfidence = hazard.confidence.clamp(0.0, 1.0);
     final int confidencePercent = (clampedConfidence * 100).round();
@@ -43,7 +130,7 @@ class HazardDetailSheet extends StatelessWidget {
     final String title = isPothole
         ? l10n.hazardTypePothole
         : l10n.hazardTypeBump;
-    final String statusLabel = switch (hazard.status) {
+    final String statusLabel = switch (_status) {
       HazardStatus.unconfirmed => l10n.hazardStatusUnconfirmed(
         hazard.uniqueDevices,
       ),
@@ -54,7 +141,7 @@ class HazardDetailSheet extends StatelessWidget {
         ? 'assets/icons/hazard_pothole.png'
         : 'assets/icons/hazard_bump.png';
 
-    final (Color badgeBg, Color badgeFg) = switch (hazard.status) {
+    final (Color badgeBg, Color badgeFg) = switch (_status) {
       HazardStatus.active => (colors.errorContainer, colors.onErrorContainer),
       HazardStatus.unconfirmed => (
         colors.secondaryContainer,
@@ -166,6 +253,107 @@ class HazardDetailSheet extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 20),
+            Text(
+              l10n.hazardVoteSectionLabel,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: FilledButton.tonalIcon(
+                    key: const Key('hazard_vote_still_there_button'),
+                    onPressed: canVote
+                        ? () => _submitVote(HazardVerdict.stillThere)
+                        : null,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 48),
+                    ),
+                    icon: _submittingVerdict == HazardVerdict.stillThere
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.check_circle_outline, size: 18),
+                    label: Text(l10n.hazardVoteStillThereButton),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const Key('hazard_vote_fixed_button'),
+                    onPressed: canVote
+                        ? () => _submitVote(HazardVerdict.fixed)
+                        : null,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 48),
+                    ),
+                    icon: _submittingVerdict == HazardVerdict.fixed
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.task_alt, size: 18),
+                    label: Text(l10n.hazardVoteFixedButton),
+                  ),
+                ),
+              ],
+            ),
+            if (!isBackendAvailable) ...<Widget>[
+              const SizedBox(height: 10),
+              Text(
+                l10n.hazardVoteOfflineHint,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+            if (_feedbackMessage != null) ...<Widget>[
+              const SizedBox(height: 12),
+              Container(
+                key: const Key('hazard_vote_feedback_banner'),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: _feedbackIsError
+                      ? colors.errorContainer
+                      : colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Icon(
+                      _feedbackIsError
+                          ? Icons.error_outline
+                          : Icons.check_circle_outline,
+                      size: 18,
+                      color: _feedbackIsError
+                          ? colors.onErrorContainer
+                          : colors.onPrimaryContainer,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _feedbackMessage!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: _feedbackIsError
+                              ? colors.onErrorContainer
+                              : colors.onPrimaryContainer,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 16),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
