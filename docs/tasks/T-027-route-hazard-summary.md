@@ -1,5 +1,5 @@
 # T-027 v2 Route hazard summary (OpenRouteService free tier, RAM-only)
-- Status: Needs review
+- Status: Done
 - Milestone: M7
 - Suggested worker: strong coder worker
 - Branch: task/T-027-route-hazard-summary
@@ -57,3 +57,4 @@ Let users check *"Bu rotada kaç çukur/tümsek var?"* for an A→B trip using O
   - `flutter test`: All 262 tests passed!
 
 ## Chief review
+- Approved by Chief. Pure-Dart `RouteHazardAnalyzer` & immutable redacted domain models, zero new dependencies (`dart:io` `HttpClient` with injectable executor), strictly RAM-only (no route persistence), graceful unconfigured `ORS_API_KEY` handling, TR/EN localized, strictly within Allowed files. Rebased onto `main` (post T-026) and verified with `flutter gen-l10n`, `dart format`, `flutter analyze`, and full `flutter test`.
