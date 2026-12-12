@@ -26,8 +26,8 @@
   - [x] T-020 Driving dark/light theme, theme selector, and drawer polish
 - [ ] M5 Release: APK on GitHub; then Play Store; then iOS via cloud CI
 - [ ] M6 Driving experience & community data quality
-  - [ ] T-021 Spoken Turkish/English proximity voice alerts (`flutter_tts`, on-device, free)
-  - [ ] T-022 Dark map style synced with dark theme (night driving)
+  - [x] T-021 Spoken Turkish/English proximity voice alerts (`flutter_tts`, on-device, free)
+  - [x] T-022 Dark map style synced with dark theme (night driving)
   - [ ] T-023 Client-side map marker clustering for dense areas
   - [ ] T-024 Hazard severity level (mild / deep pothole from sensor magnitude)
   - [ ] T-025 Long-press map pin manual reporting (when stationary)
