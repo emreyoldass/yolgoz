@@ -174,12 +174,12 @@ class _HazardDetailSheetState extends ConsumerState<HazardDetailSheet> {
                   opacity: isDimmed ? 0.55 : 1.0,
                   child: Image.asset(
                     assetPath,
-                    width: 40,
-                    height: 40,
+                    width: 52,
+                    height: 52,
                     errorBuilder: (BuildContext _, Object _, StackTrace? _) {
                       return Icon(
                         Icons.warning_amber_rounded,
-                        size: 36,
+                        size: 48,
                         color: colors.primary,
                       );
                     },
@@ -226,6 +226,16 @@ class _HazardDetailSheetState extends ConsumerState<HazardDetailSheet> {
                 fontWeight: FontWeight.w600,
               ),
             ),
+            if (isUnconfirmed) ...<Widget>[
+              const SizedBox(height: 10),
+              _ConfirmationDots(
+                filledCount: hazard.uniqueDevices.clamp(
+                  0,
+                  Hazard.confirmationTarget,
+                ),
+                totalCount: Hazard.confirmationTarget,
+              ),
+            ],
             const SizedBox(height: 8),
             ClipRRect(
               borderRadius: BorderRadius.circular(6),
@@ -364,6 +374,43 @@ class _HazardDetailSheetState extends ConsumerState<HazardDetailSheet> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ConfirmationDots extends StatelessWidget {
+  const _ConfirmationDots({
+    required this.filledCount,
+    required this.totalCount,
+  });
+
+  final int filledCount;
+  final int totalCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    return Row(
+      key: const Key('hazard_confirmation_dots'),
+      mainAxisSize: MainAxisSize.min,
+      children: List<Widget>.generate(totalCount, (int index) {
+        final bool isFilled = index < filledCount;
+        return Padding(
+          padding: EdgeInsets.only(right: index < totalCount - 1 ? 8 : 0),
+          child: Container(
+            width: 14,
+            height: 14,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isFilled ? colors.primary : colors.surfaceContainerHighest,
+              border: Border.all(
+                color: isFilled ? colors.primary : colors.outlineVariant,
+                width: 1.5,
+              ),
+            ),
+          ),
+        );
+      }),
     );
   }
 }
