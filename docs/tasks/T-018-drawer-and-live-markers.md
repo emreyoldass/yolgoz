@@ -1,5 +1,5 @@
 # T-018 Navigation drawer menu, live auto-detection feedback, and instant map markers
-- Status: Needs review
+- Status: Done
 - Milestone: M4
 - Suggested worker: strong coder worker
 - Branch: task/T-018-drawer-and-live-markers
@@ -79,3 +79,5 @@ Add a clean Material 3 navigation drawer menu (`☰`) to `MapScreen` (with Map, 
 - **Known limits**: None.
 
 ## Chief review
+- Decision: **Done** (approved for merge).
+- Checked scope (allowed files only), `DetectionRepository.detectedEventsStream` forwarding, `HazardsController.recordLocalHazard`/`removeLocalHazard` optimistic passive markers + 60 s cache invalidation + 1500 ms refresh, non-blocking `IgnorePointer` `AutoDetectedBanner` (3 s auto-dismiss), `ManualReportBar` instant marker + Undo removal, Material 3 `MapNavigationDrawer` (lazy `reportSyncStateProvider`, Map, Auto-Detection, Report Queue + Sync now, Settings & KVKK, Language), `dart format` (0 changed), `flutter gen-l10n` (0 diff), `flutter analyze` (0 issues), and `flutter test` (209/209 passed).
