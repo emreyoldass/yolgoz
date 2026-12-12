@@ -14,10 +14,10 @@
   - [x] T-010 Sensor and GPS stream adapters with report queue wiring
   - [x] T-011 Android foreground service for background detection
   - [x] T-012 Auto-detection toggle UI, permission rationale, and field-test recorder
-- [ ] M3 Smart data: clustering, confidence, "still there?" confirmation, fixed status
+- [x] M3 Smart data: clustering, confidence, "still there?" confirmation, fixed status
   - [x] T-013 5-device confirmation threshold and smart-data schema (migration 0003)
   - [x] T-014 Road-sign hazard icons and passive-until-5-confirmations display
-  - [ ] T-015 Community confirmation UI ("Hâlâ orada" / "Onarıldı")
+  - [x] T-015 Community confirmation UI ("Hâlâ orada" / "Onarıldı")
 - [ ] M4 Alerts & polish: proximity warning, battery tuning, KVKK notice, delete-my-data
 - [ ] M5 Release: APK on GitHub; then Play Store; then iOS via cloud CI
 
