@@ -1,5 +1,5 @@
 # T-016 Proximity hazard warning engine and driver-safe alert banner
-- Status: Needs review
+- Status: Done
 - Milestone: M4
 - Suggested worker: strong coder worker
 - Branch: task/T-016-proximity-alerts
@@ -54,3 +54,5 @@ Warn drivers non-intrusively when approaching a confirmed (`active`) pothole or 
 - **Known limits:** No background GPS stream is eagerly started during `MapScreen` build; live GPS stream wiring / Settings toggle UI is intentionally left for follow-up tasks (T-017).
 
 ## Chief review
+- Decision: **Done** (approved for merge).
+- Checked scope (allowed files only), pure-Dart `AlertConfig` / `ProximityAlert` / `ProximityAlertEngine` (speed >= 15 km/h, active-only, <= 200 m, ±45° forward bearing, 30 s cooldown, redacted `toString()`), non-blocking `IgnorePointer` + `liveRegion` `ProximityAlertBanner` with triangular road-sign PNGs + auto-dismiss + sound/haptics, `dart format` (0 changed), `flutter gen-l10n` (0 diff), `flutter analyze` (0 issues), and `flutter test` (183/183 passed).
