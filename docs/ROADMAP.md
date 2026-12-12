@@ -19,6 +19,8 @@
   - [x] T-014 Road-sign hazard icons and passive-until-5-confirmations display
   - [x] T-015 Community confirmation UI ("Hâlâ orada" / "Onarıldı")
 - [ ] M4 Alerts & polish: proximity warning, battery tuning, KVKK notice, delete-my-data
+  - [ ] T-016 Proximity hazard warning engine and driver-safe alert banner
+  - [ ] T-017 Settings screen, KVKK privacy notice, and "Delete my data" action
 - [ ] M5 Release: APK on GitHub; then Play Store; then iOS via cloud CI
 
 ## Sprint 1 order (M0 + M1 — Done)
@@ -36,10 +38,15 @@
 | 6 | T-011 | Strong coder worker | Done. |
 | 7 | T-012 | Fast/cheap worker (UI) | Done. |
 
-## Sprint 3 order (M3 Smart data)
+## Sprint 3 order (M3 Smart data — Done)
 | Wave | Cards | Owner / Worker | Notes |
 |---|---|---|---|
-| 8 | T-013, T-014 | Chief (SQL) + Strong coder worker (UI/icons) | Parallel: `0003_smart_data.sql` + triangular road-sign icons & passive/active display. |
-| 9 | T-015 | Fast/cheap worker (UI) | "Hâlâ orada" / "Onarıldı" buttons in `HazardDetailSheet`. |
+| 8 | T-013, T-014 | Chief (SQL) + Strong coder worker | Done. |
+| 9 | T-015 | Fast/cheap worker (UI) | Done. |
+
+## Sprint 4 order (M4 Alerts & polish)
+| Wave | Cards (parallel) | Owner / Worker | Notes |
+|---|---|---|---|
+| 10 | T-016, T-017 | Strong coder worker + Fast/cheap worker | Merge T-016 first, rebase T-017 for shared ARB / `map_screen.dart`. |
 
 Merge order inside a wave: the card that adds dependencies first (`pubspec.yaml` and ARB files are shared; rebase the later branch).
