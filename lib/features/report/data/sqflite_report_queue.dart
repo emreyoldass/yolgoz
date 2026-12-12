@@ -220,6 +220,12 @@ final class SqfliteReportQueue {
     );
   }
 
+  /// Deletes all pending reports from the local queue.
+  Future<int> clearAll() async {
+    final Database db = await _ensureOpen();
+    return db.delete(tableName);
+  }
+
   /// Closes the underlying SQLite database if open.
   Future<void> close() async {
     _closed = true;

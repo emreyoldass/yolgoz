@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:yolgoz/features/map/presentation/map_screen.dart';
+import 'package:yolgoz/features/settings/presentation/settings_screen.dart';
 
 /// Route path constants for YolGöz navigation.
 final class AppRoutes {
@@ -9,6 +10,9 @@ final class AppRoutes {
 
   /// Initial home route.
   static const String home = '/';
+
+  /// Settings and KVKK privacy route.
+  static const String settings = '/settings';
 }
 
 /// Provides the root [GoRouter] configuration.
@@ -20,6 +24,11 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
         path: AppRoutes.home,
         builder: (BuildContext context, GoRouterState state) =>
             const MapScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        builder: (BuildContext context, GoRouterState state) =>
+            const SettingsScreen(),
       ),
     ],
   );

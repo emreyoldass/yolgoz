@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yolgoz/app/l10n/generated/app_localizations.dart';
 import 'package:yolgoz/app/locale_provider.dart';
+import 'package:yolgoz/app/router/app_router.dart';
 import 'package:yolgoz/features/alerts/presentation/proximity_alert_banner.dart';
 import 'package:yolgoz/features/detection/presentation/detection_toggle_chip.dart';
 import 'package:yolgoz/features/detection/presentation/field_test_recorder.dart';
@@ -191,6 +193,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
               label: Text(l10n.currentLanguageLabel),
               style: TextButton.styleFrom(foregroundColor: colors.onSurface),
             ),
+          ),
+          IconButton(
+            onPressed: () => unawaited(context.push(AppRoutes.settings)),
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: l10n.settingsTooltip,
           ),
         ],
       ),

@@ -508,6 +508,132 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'İleride Tümsek — {distance} m'**
   String proximityAlertBumpAhead(int distance);
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar ve Gizlilik'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar ve gizlilik'**
+  String get settingsTooltip;
+
+  /// No description provided for @settingsProximityAlertsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yaklaşma Uyarıları'**
+  String get settingsProximityAlertsTitle;
+
+  /// No description provided for @settingsProximityAlertsSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürüş sırasında yakındaki çukur ve tümsekler için uyarı al'**
+  String get settingsProximityAlertsSubtitle;
+
+  /// No description provided for @settingsKvkkTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'KVKK ve Gizlilik Bildirimi'**
+  String get settingsKvkkTitle;
+
+  /// No description provided for @settingsKvkkIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'YolGöz gizliliğinizi korumak üzere minimum veri ilkesiyle tasarlanmıştır:'**
+  String get settingsKvkkIntro;
+
+  /// No description provided for @settingsKvkkAnonymousPoint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca anonim cihaz kimliği kullanılır; ad, e-posta veya telefon numarası toplanmaz.'**
+  String get settingsKvkkAnonymousPoint;
+
+  /// No description provided for @settingsKvkkNoRoutePoint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca tekil tehlike bildirimleri kaydedilir; rota geçmişi veya sürekli konum izi tutulmaz.'**
+  String get settingsKvkkNoRoutePoint;
+
+  /// No description provided for @settingsKvkkServerRetentionPoint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sunucudaki bildirimler 180 gün sonra otomatik olarak silinir.'**
+  String get settingsKvkkServerRetentionPoint;
+
+  /// No description provided for @settingsKvkkLocalQueuePoint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimdışı bekleyen yerel bildirim kuyruğu en fazla 7 gün saklanır.'**
+  String get settingsKvkkLocalQueuePoint;
+
+  /// No description provided for @settingsDeleteDataTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veri Yönetimi'**
+  String get settingsDeleteDataTitle;
+
+  /// No description provided for @settingsDeleteDataDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu anonim cihaza ait sunucudaki tüm bildirimlerinizi, oylarınızı ve cihazdaki bekleyen kuyruğu kalıcı olarak silebilirsiniz.'**
+  String get settingsDeleteDataDescription;
+
+  /// No description provided for @settingsDeleteDataButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Verilerimi Sil'**
+  String get settingsDeleteDataButton;
+
+  /// No description provided for @settingsDeleteConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Verileriniz Silinsin mi?'**
+  String get settingsDeleteConfirmTitle;
+
+  /// No description provided for @settingsDeleteConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem anonim cihazınıza ait sunucudaki tüm bildirimleri, oyları ve yerel bekleyen kuyruğu kalıcı olarak siler. Bu işlem geri alınamaz.'**
+  String get settingsDeleteConfirmBody;
+
+  /// No description provided for @settingsDeleteConfirmCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get settingsDeleteConfirmCancel;
+
+  /// No description provided for @settingsDeleteConfirmAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Evet, Sil'**
+  String get settingsDeleteConfirmAction;
+
+  /// No description provided for @settingsDeleteDataSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Verileriniz başarıyla silindi.'**
+  String get settingsDeleteDataSuccess;
+
+  /// No description provided for @settingsDeleteDataOfflineError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sunucuya ulaşılamadı. Yerel kuyruk temizlendi; sunucu verilerini silmek için çevrimiçi olduğunuzda tekrar deneyin.'**
+  String get settingsDeleteDataOfflineError;
+
+  /// No description provided for @settingsDeleteDataAuthError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Verileri silmek için oturum doğrulanamadı. Lütfen tekrar deneyin.'**
+  String get settingsDeleteDataAuthError;
+
+  /// No description provided for @settingsDeleteDataError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Verileriniz silinirken bir hata oluştu. Lütfen tekrar deneyin.'**
+  String get settingsDeleteDataError;
 }
 
 class _AppLocalizationsDelegate
