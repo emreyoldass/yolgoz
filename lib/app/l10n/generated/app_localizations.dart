@@ -952,6 +952,162 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Yalnızca görünür alandaki anonim tehlike kayıtlarından hesaplanır; rota veya kişisel veri tutulmaz.'**
   String get roadQualityAnonymousNote;
+
+  /// No description provided for @drawerRouteSummaryTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rota Çukur Özeti'**
+  String get drawerRouteSummaryTitle;
+
+  /// No description provided for @routeSummaryTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rota Çukur Özeti'**
+  String get routeSummaryTitle;
+
+  /// No description provided for @routeSummaryOriginCurrent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç: Mevcut konumunuz'**
+  String get routeSummaryOriginCurrent;
+
+  /// No description provided for @routeSummaryOriginMapCenter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç: Harita merkezi'**
+  String get routeSummaryOriginMapCenter;
+
+  /// No description provided for @routeSummaryUseMyLocationAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konumum'**
+  String get routeSummaryUseMyLocationAction;
+
+  /// No description provided for @routeSummaryDestinationLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Varış noktası ara'**
+  String get routeSummaryDestinationLabel;
+
+  /// No description provided for @routeSummaryDestinationHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn. Kadıköy, Taksim, Ankara...'**
+  String get routeSummaryDestinationHint;
+
+  /// No description provided for @routeSummarySearchAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ara'**
+  String get routeSummarySearchAction;
+
+  /// No description provided for @routeSummaryNoSuggestions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşen yer bulunamadı.'**
+  String get routeSummaryNoSuggestions;
+
+  /// No description provided for @routeSummaryHeadline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu rotada {potholes} çukur, {bumps} tümsek var'**
+  String routeSummaryHeadline(int potholes, int bumps);
+
+  /// No description provided for @routeSummaryZeroHazardsNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu rota boyunca kayıtlı tehlike bulunmadı.'**
+  String get routeSummaryZeroHazardsNote;
+
+  /// No description provided for @routeSummaryDistanceLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{km} km'**
+  String routeSummaryDistanceLabel(String km);
+
+  /// No description provided for @routeSummaryDurationLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{minutes} dk'**
+  String routeSummaryDurationLabel(int minutes);
+
+  /// No description provided for @routeSummaryPotholesLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çukur'**
+  String get routeSummaryPotholesLabel;
+
+  /// No description provided for @routeSummaryBumpsLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümsek'**
+  String get routeSummaryBumpsLabel;
+
+  /// No description provided for @routeSummaryConfirmedLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylı'**
+  String get routeSummaryConfirmedLabel;
+
+  /// No description provided for @routeSummaryUnconfirmedLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay bekliyor'**
+  String get routeSummaryUnconfirmedLabel;
+
+  /// No description provided for @routeSummarySevereLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Derin'**
+  String get routeSummarySevereLabel;
+
+  /// No description provided for @routeSummaryApiKeyMissingTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rota servisi yapılandırılmadı'**
+  String get routeSummaryApiKeyMissingTitle;
+
+  /// No description provided for @routeSummaryApiKeyMissingBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rota çukur özetini kullanmak için ücretsiz OpenRouteService API anahtarını (ORS_API_KEY) env/dev.json dosyasına ekleyin.'**
+  String get routeSummaryApiKeyMissingBody;
+
+  /// No description provided for @routeSummaryErrorRateLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ücretsiz rota kotasına ulaşıldı. Lütfen biraz sonra tekrar deneyin.'**
+  String get routeSummaryErrorRateLimit;
+
+  /// No description provided for @routeSummaryErrorNetwork.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rota servisine ulaşılamadı. İnternet bağlantınızı kontrol edin.'**
+  String get routeSummaryErrorNetwork;
+
+  /// No description provided for @routeSummaryErrorGeneric.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rota analizi tamamlanamadı. Lütfen tekrar deneyin.'**
+  String get routeSummaryErrorGeneric;
+
+  /// No description provided for @routeSummaryHazardsOfflineNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tehlike sunucusuna ulaşılamadığı için rota üzerindeki tehlikeler eksik olabilir.'**
+  String get routeSummaryHazardsOfflineNote;
+
+  /// No description provided for @routeSummarySafetyNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürüş güvenliği: Rota özetini yalnızca araç dururken kontrol edin.'**
+  String get routeSummarySafetyNotice;
+
+  /// No description provided for @routeSummaryPrivacyNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizlilik: Başlangıç, varış ve rota bilgisi yalnızca bellekte (RAM) işlenir; cihaza veya sunucuya asla kaydedilmez.'**
+  String get routeSummaryPrivacyNotice;
 }
 
 class _AppLocalizationsDelegate

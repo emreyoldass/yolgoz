@@ -211,5 +211,55 @@
   "roadQualityMetricTotal": "Toplam",
   "roadQualityEmptyTitle": "Bu alanda kayıtlı tehlike yok",
   "roadQualityEmptyMessage": "Görünür harita alanında henüz çukur veya tümsek kaydı bulunmuyor. Haritayı yakınlaştırıp kaydırarak diğer bölgeleri inceleyebilirsiniz.",
-  "roadQualityAnonymousNote": "Yalnızca görünür alandaki anonim tehlike kayıtlarından hesaplanır; rota veya kişisel veri tutulmaz."
+  "roadQualityAnonymousNote": "Yalnızca görünür alandaki anonim tehlike kayıtlarından hesaplanır; rota veya kişisel veri tutulmaz.",
+  "drawerRouteSummaryTitle": "Rota Çukur Özeti",
+  "routeSummaryTitle": "Rota Çukur Özeti",
+  "routeSummaryOriginCurrent": "Başlangıç: Mevcut konumunuz",
+  "routeSummaryOriginMapCenter": "Başlangıç: Harita merkezi",
+  "routeSummaryUseMyLocationAction": "Konumum",
+  "routeSummaryDestinationLabel": "Varış noktası ara",
+  "routeSummaryDestinationHint": "Örn. Kadıköy, Taksim, Ankara...",
+  "routeSummarySearchAction": "Ara",
+  "routeSummaryNoSuggestions": "Eşleşen yer bulunamadı.",
+  "routeSummaryHeadline": "Bu rotada {potholes} çukur, {bumps} tümsek var",
+  "@routeSummaryHeadline": {
+    "placeholders": {
+      "potholes": {
+        "type": "int"
+      },
+      "bumps": {
+        "type": "int"
+      }
+    }
+  },
+  "routeSummaryZeroHazardsNote": "Bu rota boyunca kayıtlı tehlike bulunmadı.",
+  "routeSummaryDistanceLabel": "{km} km",
+  "@routeSummaryDistanceLabel": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "routeSummaryDurationLabel": "{minutes} dk",
+  "@routeSummaryDurationLabel": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "routeSummaryPotholesLabel": "Çukur",
+  "routeSummaryBumpsLabel": "Tümsek",
+  "routeSummaryConfirmedLabel": "Onaylı",
+  "routeSummaryUnconfirmedLabel": "Onay bekliyor",
+  "routeSummarySevereLabel": "Derin",
+  "routeSummaryApiKeyMissingTitle": "Rota servisi yapılandırılmadı",
+  "routeSummaryApiKeyMissingBody": "Rota çukur özetini kullanmak için ücretsiz OpenRouteService API anahtarını (ORS_API_KEY) env/dev.json dosyasına ekleyin.",
+  "routeSummaryErrorRateLimit": "Ücretsiz rota kotasına ulaşıldı. Lütfen biraz sonra tekrar deneyin.",
+  "routeSummaryErrorNetwork": "Rota servisine ulaşılamadı. İnternet bağlantınızı kontrol edin.",
+  "routeSummaryErrorGeneric": "Rota analizi tamamlanamadı. Lütfen tekrar deneyin.",
+  "routeSummaryHazardsOfflineNote": "Tehlike sunucusuna ulaşılamadığı için rota üzerindeki tehlikeler eksik olabilir.",
+  "routeSummarySafetyNotice": "Sürüş güvenliği: Rota özetini yalnızca araç dururken kontrol edin.",
+  "routeSummaryPrivacyNotice": "Gizlilik: Başlangıç, varış ve rota bilgisi yalnızca bellekte (RAM) işlenir; cihaza veya sunucuya asla kaydedilmez."
 }

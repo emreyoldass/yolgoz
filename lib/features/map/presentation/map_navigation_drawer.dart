@@ -25,6 +25,9 @@ class MapNavigationDrawer extends ConsumerWidget {
   /// Widget key for the Map navigation item.
   static const Key mapItemKey = Key('drawer_map_item');
 
+  /// Widget key for the Route Hazard Summary navigation item.
+  static const Key routeSummaryItemKey = Key('drawer_route_summary_item');
+
   /// Widget key for the Auto-Detection status and toggle item.
   static const Key detectionItemKey = Key('drawer_detection_item');
 
@@ -101,8 +104,8 @@ class MapNavigationDrawer extends ConsumerWidget {
           padding: const EdgeInsets.only(bottom: 8),
           children: <Widget>[
             Container(
-              margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-              padding: const EdgeInsets.all(12),
+              margin: const EdgeInsets.fromLTRB(12, 6, 12, 2),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
                 gradient: LinearGradient(
@@ -120,7 +123,7 @@ class MapNavigationDrawer extends ConsumerWidget {
               child: Row(
                 children: <Widget>[
                   CircleAvatar(
-                    radius: 22,
+                    radius: 20,
                     backgroundColor: colors.primary,
                     child: Icon(
                       Icons.warning_amber_rounded,
@@ -163,6 +166,17 @@ class MapNavigationDrawer extends ConsumerWidget {
               onTap: () => Navigator.of(context).pop(),
             ),
             ListTile(
+              key: routeSummaryItemKey,
+              dense: true,
+              visualDensity: VisualDensity.compact,
+              leading: const Icon(Icons.alt_route_rounded),
+              title: Text(l10n.drawerRouteSummaryTitle),
+              onTap: () {
+                Navigator.of(context).pop();
+                unawaited(context.push(AppRoutes.routeSummary));
+              },
+            ),
+            ListTile(
               key: detectionItemKey,
               dense: true,
               visualDensity: VisualDensity.compact,
@@ -188,7 +202,7 @@ class MapNavigationDrawer extends ConsumerWidget {
                   ? () => unawaited(toggleDetectionWithRationale(context, ref))
                   : null,
             ),
-            const Divider(indent: 16, endIndent: 16, height: 8),
+            const Divider(indent: 16, endIndent: 16, height: 4),
             _DrawerSectionHeader(title: l10n.drawerSectionData),
             ListTile(
               key: reportQueueItemKey,
@@ -241,7 +255,7 @@ class MapNavigationDrawer extends ConsumerWidget {
                 unawaited(showRoadQualitySummarySheet(hostContext));
               },
             ),
-            const Divider(indent: 16, endIndent: 16, height: 8),
+            const Divider(indent: 16, endIndent: 16, height: 4),
             _DrawerSectionHeader(title: l10n.drawerSectionApp),
             ListTile(
               key: settingsItemKey,
