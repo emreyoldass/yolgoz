@@ -1,5 +1,5 @@
 # T-013 5-device confirmation threshold and smart-data schema (migration 0003)
-- Status: Backlog
+- Status: Needs review (waiting for owner to apply 0003_smart_data.sql in Supabase)
 - Milestone: M3
 - Suggested worker: Chief (SQL/RLS is Chief-owned per `00-roles.md`) + owner action
 - Branch: task/T-013-smart-data-sql
@@ -32,5 +32,8 @@ Enforce the owner's 5-device confirmation rule in PostgreSQL/PostGIS and add com
 ## Questions for Chief
 
 ## Worker report
+Written by the Chief (SQL/RLS is Chief-owned per `00-roles.md`).
+- Added `supabase/migrations/0003_smart_data.sql`: adds `'unconfirmed'` status as default, backfills existing hazards with `unique_devices < 5`, updates `merge_report_into_hazard()` to keep hazards `'unconfirmed'` until `unique_devices >= 5` then promote to `'active'`, adds `unique_devices` to `nearby_hazards()`, adds `public.hazard_votes` (RLS ON, default deny) + `vote_hazard(p_hazard_id, p_verdict)` RPC (`'still_there'` / `'fixed'`, 3 `'fixed'` votes -> `'fixed'`), and updates `delete_my_reports()` to also clear `hazard_votes`.
+- Updated `supabase/README.md` with migration 0003 and updated client RPC contract.
 
 ## Chief review
