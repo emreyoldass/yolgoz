@@ -119,8 +119,8 @@ void main() {
         );
 
         expect(capturedMethod, 'GET');
-        expect(capturedUri?.host, 'api.openrouteservice.org');
-        expect(capturedUri?.path, '/geocode/autocomplete');
+        expect(capturedUri?.host, 'api.heigit.org');
+        expect(capturedUri?.path, '/pelias/v1/autocomplete');
         expect(capturedUri?.queryParameters['text'], 'Kadıköy');
         expect(capturedUri?.queryParameters['boundary.country'], 'TR');
         expect(capturedUri?.queryParameters['focus.point.lat'], '41.00820');
@@ -195,7 +195,11 @@ void main() {
         );
 
         expect(capturedMethod, 'POST');
-        expect(capturedUri?.path, '/v2/directions/driving-car/geojson');
+        expect(capturedUri?.host, 'api.heigit.org');
+        expect(
+          capturedUri?.path,
+          '/openrouteservice/v2/directions/driving-car/geojson',
+        );
         expect(capturedHeaders?['Authorization'], 'secret-key');
         expect(jsonDecode(capturedBody!), <String, Object>{
           'coordinates': <List<double>>[

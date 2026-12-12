@@ -44,9 +44,10 @@ final class OpenRouteServiceRepository implements RouteRepository {
     this.timeout = const Duration(seconds: 15),
   }) : _apiKey = apiKey.trim();
 
-  static const String _host = 'api.openrouteservice.org';
-  static const String _autocompletePath = '/geocode/autocomplete';
-  static const String _directionsPath = '/v2/directions/driving-car/geojson';
+  static const String _host = 'api.heigit.org';
+  static const String _autocompletePath = '/pelias/v1/autocomplete';
+  static const String _directionsPath =
+      '/openrouteservice/v2/directions/driving-car/geojson';
 
   final String _apiKey;
 
